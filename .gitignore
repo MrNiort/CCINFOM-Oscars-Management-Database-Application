@@ -28,3 +28,16 @@ bin/
 
 ### Mac OS ###
 .DS_Store
+
+### Maven ###
+target/
+
+### Project secrets ###
+src/main/resources/db.properties
+
+### IntelliJ project files ###
+.idea/
+*.iml
+
+### Compiled files ###
+*.class
