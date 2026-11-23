@@ -7,6 +7,7 @@ import java.util.Map;
 import com.ccinfom.oscars.logic.MovieService;
 import com.ccinfom.oscars.model.Movie;
 import com.google.gson.Gson;
+import com.google.gson.JsonParseException;
 
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -78,12 +79,16 @@ public class MovieController extends HttpServlet {
     }
 
     private void fail(HttpServletResponse resp, Exception e) throws IOException {
-        if (e instanceof IllegalArgumentException) {
+        if (e instanceof JsonParseException) {
+            send(resp, 400, Map.of("error", "Invalid request data."));
+        } else if (e instanceof IllegalArgumentException) {
             send(resp, 400, Map.of("error", e.getMessage()));
+        } else if (e instanceof SQLException) {
+            e.printStackTrace();
+            send(resp, 500, Map.of("error", "Database error."));
         } else {
             e.printStackTrace();
-            send(resp, 500, Map.of("error", e instanceof SQLException
-                ? "Database error." : "Server error."));
+            send(resp, 500, Map.of("error", "Server error."));
         }
     }
 }

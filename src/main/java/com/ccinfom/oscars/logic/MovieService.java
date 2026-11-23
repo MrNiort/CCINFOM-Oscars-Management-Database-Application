@@ -40,6 +40,9 @@ public class MovieService {
     }
 
     private void validate(Movie m) {
+        if (m == null) 
+            throw new IllegalArgumentException("Request body is required.");
+
         if (m.getMovieTitle() == null || m.getMovieTitle().isBlank())
             throw new IllegalArgumentException("Movie title is required.");
         if (m.getDurationInMinutes() <= 0)
