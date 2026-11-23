@@ -1,0 +1,101 @@
+package com.ccinfom.oscars.data;
+
+import java.sql.Connection;
+import java.sql.Date;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.sql.Types;
+import java.util.ArrayList;
+import java.util.List;
+
+import com.ccinfom.oscars.model.Movie;
+
+public class MovieDAO {
+    private Movie map(ResultSet rs) throws SQLException {
+        Movie m = new Movie();
+        m.setMovieId(rs.getInt("movie_id"));
+        m.setMovieTitle(rs.getString("movie_title"));
+        m.setDirector(rs.getString("director"));
+        m.setGenre(rs.getString("genre"));
+        m.setDurationInMinutes(rs.getInt("duration_in_minutes"));
+        m.setAgeRating(rs.getString("age_rating"));
+        m.setReleaseDate(rs.getString("release_date"));
+        return m;
+    }
+
+    public List<Movie> findAll(String search, String genre) throws SQLException {
+        StringBuilder sql = new StringBuilder("SELECT * FROM movie WHERE 1=1");
+        List<Object> params = new ArrayList<>();
+        if (search != null && !search.isBlank()) {
+            sql.append(" AND movie_title LIKE ?");
+            params.add("%" + search.trim() + "%");
+        }
+        if (genre != null && !genre.isBlank()) {
+            sql.append(" AND genre = ?");
+            params.add(genre.trim());
+        }
+        sql.append(" ORDER BY movie_title");
+        List<Movie> list = new ArrayList<>();
+        try (Connection c = DBConnection.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql.toString())) {
+            for (int i = 0; i < params.size(); i++) ps.setObject(i + 1, params.get(i));
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) list.add(map(rs));
+            }
+        }
+        return list;
+    }
+
+    public Movie findById(int id) throws SQLException {
+        try (Connection c = DBConnection.getConnection();
+             PreparedStatement ps = c.prepareStatement("SELECT * FROM movie WHERE movie_id = ?")) {
+            ps.setInt(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? map(rs) : null;
+            }
+        }
+    }
+
+    public int insert(Movie m) throws SQLException {
+        String sql = "INSERT INTO movie (movie_title, director, genre, duration_in_minutes, age_rating, release_date) VALUES (?,?,?,?,?,?)";
+        try (Connection c = DBConnection.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            bind(ps, m);
+            ps.executeUpdate();
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                keys.next();
+                return keys.getInt(1);
+            }
+        }
+    }
+
+    public boolean update(Movie m) throws SQLException {
+        String sql = "UPDATE movie SET movie_title=?, director=?, genre=?, duration_in_minutes=?, age_rating=?, release_date=? WHERE movie_id=?";
+        try (Connection c = DBConnection.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            bind(ps, m);
+            ps.setInt(7, m.getMovieId());
+            return ps.executeUpdate() > 0;
+        }
+    }
+
+    public boolean delete(int id) throws SQLException {
+        try (Connection c = DBConnection.getConnection();
+             PreparedStatement ps = c.prepareStatement("DELETE FROM movie WHERE movie_id = ?")) {
+            ps.setInt(1, id);
+            return ps.executeUpdate() > 0;
+        }
+    }
+
+    private void bind(PreparedStatement ps, Movie m) throws SQLException {
+        ps.setString(1, m.getMovieTitle());
+        ps.setString(2, m.getDirector());
+        ps.setString(3, m.getGenre());
+        ps.setInt(4, m.getDurationInMinutes());
+        ps.setString(5, m.getAgeRating());
+        if (m.getReleaseDate() == null || m.getReleaseDate().isBlank()) ps.setNull(6, Types.DATE);
+        else ps.setDate(6, Date.valueOf(m.getReleaseDate()));
+    }
+}
