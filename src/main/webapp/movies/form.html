@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Movie Form</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <nav><a href="../index.html">Home</a> <a href="list.html">Movies</a></nav>
+    <main>
+        <h1 id="formTitle">Add Movie</h1>
+        <div id="message" class="message"></div>
+        <form id="movieForm">
+        <label>Title <input name="movieTitle" required></label>
+        <label>Director <input name="director"></label>
+        <label>Genre <input name="genre"></label>
+        <label>Duration (minutes) <input name="durationInMinutes" type="number" min="1" required></label>
+        <label>Age rating <input name="ageRating"></label>
+        <label>Release date <input name="releaseDate" type="date"></label>
+        <div class="actions">
+            <button type="submit" class="btn primary">Save</button>
+            <a class="btn" href="list.html">Cancel</a>
+        </div>
+        </form>
+    </main>
+    <script src="../js/common.js"></script>
+    <script src="../js/movies.js"></script>
+    <script>initForm();</script>
+</body>
+</html>

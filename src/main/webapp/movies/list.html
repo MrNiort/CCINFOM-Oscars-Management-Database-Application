@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Movies</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <nav><a href="../index.html">Home</a> <a href="list.html">Movies</a></nav>
+    <main>
+        <h1>Movies</h1>
+        <div id="message" class="message"></div>
+        <div class="toolbar">
+        <input type="text" id="search" placeholder="Search title">
+        <select id="genre"><option value="">All genres</option></select>
+        <button id="btnSearch" class="btn">Search</button>
+        <button id="btnClear" class="btn">Clear</button>
+        <a class="btn primary" href="form.html">Add Movie</a>
+        </div>
+        <div class="table-wrap">
+        <table>
+            <thead>
+            <tr><th>ID</th><th>Title</th><th>Director</th><th>Genre</th>
+                <th>Minutes</th><th>Rating</th><th>Released</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="rows"></tbody>
+        </table>
+        </div>
+    </main>
+    <script src="../js/common.js"></script>
+    <script src="../js/movies.js"></script>
+    <script>initList();</script>
+</body>
+</html>
