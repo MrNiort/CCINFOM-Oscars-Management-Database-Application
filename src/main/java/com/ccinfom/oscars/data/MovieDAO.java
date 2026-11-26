@@ -8,7 +8,9 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Types;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import com.ccinfom.oscars.model.Movie;
 
@@ -43,6 +45,37 @@ public class MovieDAO {
             for (int i = 0; i < params.size(); i++) ps.setObject(i + 1, params.get(i));
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) list.add(map(rs));
+            }
+        }
+        return list;
+    }
+
+    public List<Map<String, Object>> findNominations(int movieId) throws SQLException {
+        String sql = "SELECT n.nomination_id, n.ceremony_year, n.result, c.category_name, "
+            + "ne.nominee_id, ne.first_name, ne.last_name, ne.role "
+            + "FROM nomination n "
+            + "JOIN category c ON c.category_code = n.category_code "
+            + "LEFT JOIN nominee ne ON ne.nomination_id = n.nomination_id "
+            + "WHERE n.movie_id = ? "
+            + "ORDER BY n.ceremony_year DESC, c.category_name, ne.last_name";
+        List<Map<String, Object>> list = new ArrayList<>();
+        try (Connection c = DBConnection.getConnection();
+            PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, movieId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Map<String, Object> r = new LinkedHashMap<>();
+                    r.put("nominationId", rs.getInt("nomination_id"));
+                    r.put("ceremonyYear", rs.getInt("ceremony_year"));
+                    r.put("result", rs.getString("result"));
+                    r.put("categoryName", rs.getString("category_name"));
+                    int nomineeId = rs.getInt("nominee_id");
+                    if (!rs.wasNull()) r.put("nomineeId", nomineeId);
+                    r.put("firstName", rs.getString("first_name"));
+                    r.put("lastName", rs.getString("last_name"));
+                    r.put("role", rs.getString("role"));
+                    list.add(r);
+                }
             }
         }
         return list;
