@@ -24,16 +24,21 @@ public class MovieController extends HttpServlet {
         try {
             String id = req.getParameter("id");
             if (id != null) {
-                Movie m = service.get(Integer.parseInt(id));
-                if (m == null) 
-                    send(resp, 404, Map.of("error", "Movie not found."));
-                else 
-                    send(resp, 200, m);
+                int movieId = Integer.parseInt(id);
+                if ("true".equals(req.getParameter("related"))) {
+                    send(resp, 200, service.getNominations(movieId));   // <- the new line
+                } else {
+                    Movie m = service.get(movieId);
+                    if (m == null)
+                        send(resp, 404, Map.of("error", "Movie not found."));
+                    else
+                        send(resp, 200, m);
+                }
             } else {
                 send(resp, 200, service.list(req.getParameter("search"), req.getParameter("genre")));
             }
-        } catch (Exception e) { 
-            fail(resp, e); 
+        } catch (Exception e) {
+            fail(resp, e);
         }
     }
 

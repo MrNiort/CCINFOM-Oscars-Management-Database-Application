@@ -5,6 +5,7 @@ import java.sql.SQLIntegrityConstraintViolationException;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.List;
+import java.util.Map;
 
 import com.ccinfom.oscars.data.MovieDAO;
 import com.ccinfom.oscars.model.Movie;
@@ -14,6 +15,10 @@ public class MovieService {
 
     public List<Movie> list(String search, String genre) throws SQLException {
         return dao.findAll(search, genre);
+    }
+
+    public List<Map<String, Object>> getNominations(int movieId) throws SQLException {
+        return dao.findNominations(movieId);
     }
 
     public Movie get(int id) throws SQLException {
