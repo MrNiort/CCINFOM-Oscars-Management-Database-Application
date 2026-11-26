@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Movie details</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <nav><a href="../index.html">Home</a> <a href="list.html">Movies</a></nav>
+    <main>
+        <p><a href="list.html">Back to movies</a></p>
+        <h1 id="movieHeading">Movie</h1>
+        <div id="message" class="message"></div>
+
+        <dl class="details">
+            <div><dt>Director</dt><dd data-field="director"></dd></div>
+            <div><dt>Genre</dt><dd data-field="genre"></dd></div>
+            <div><dt>Duration (minutes)</dt><dd data-field="durationInMinutes"></dd></div>
+            <div><dt>Age rating</dt><dd data-field="ageRating"></dd></div>
+            <div><dt>Release date</dt><dd data-field="releaseDate"></dd></div>
+        </dl>
+        <div class="actions">
+            <a id="editLink" class="btn primary" href="form.html">Edit movie</a>
+        </div>
+
+        <h2>Nominations</h2>
+        <p id="summary" class="muted"></p>
+        <div class="table-wrap">
+        <table>
+            <thead>
+                <tr><th>Year</th><th>Category</th><th>Result</th><th>Nominees</th></tr>
+            </thead>
+            <tbody id="nominations"></tbody>
+        </table>
+        </div>
+    </main>
+    <script src="../js/common.js"></script>
+    <script src="../js/movies.js"></script>
+    <script>initView();</script>
+</body>
+</html>
