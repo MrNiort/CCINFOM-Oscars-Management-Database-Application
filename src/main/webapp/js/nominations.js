@@ -39,16 +39,6 @@ function fillSelect(id, items, valueKey, labelKey) {
 // ASSUMES: /api/movies -> [{movieId, movieTitle}], /api/categories -> [{categoryCode, categoryName}]
 async function initNominationForm() {
   const id = new URLSearchParams(location.search).get('id');
-  try {
-    const [movies, cats] = await Promise.all([apiFetch('/api/movies'), apiFetch('/api/categories')]);
-    fillSelect('movieId', movies, 'movieId', 'movieTitle');
-    fillSelect('categoryCode', cats, 'categoryCode', 'categoryName');
-    if (id) {
-      document.getElementById('formTitle').textContent = 'Edit Nomination';
-      const n = await apiFetch(NOM_API + '/' + id);
-      ['movieId', 'categoryCode', 'ceremonyYear', 'result'].forEach(k => document.getElementById(k).value = n[k]);
-    }
-  } catch (e) { showMessage(e.message, 'error'); }
 
   document.getElementById('nomForm').onsubmit = async ev => {
     ev.preventDefault();
@@ -63,6 +53,22 @@ async function initNominationForm() {
       location.href = 'list.html';
     } catch (e) { showMessage(e.message, 'error'); }
   };
+
+  const [movies, cats] = await Promise.allSettled([apiFetch('/api/movies'), apiFetch('/api/categories')]);
+  const problems = [];
+  if (movies.status === 'fulfilled') fillSelect('movieId', movies.value, 'movieId', 'movieTitle');
+  else problems.push('movies (' + movies.reason.message + ')');
+  if (cats.status === 'fulfilled') fillSelect('categoryCode', cats.value, 'categoryCode', 'categoryName');
+  else problems.push('categories (' + cats.reason.message + ')');
+  if (problems.length) showMessage('Could not load ' + problems.join(' and ') + '.', 'error');
+
+  if (id) {
+    try {
+      document.getElementById('formTitle').textContent = 'Edit Nomination';
+      const n = await apiFetch(NOM_API + '/' + id);
+      ['movieId', 'categoryCode', 'ceremonyYear', 'result'].forEach(k => document.getElementById(k).value = n[k]);
+    } catch (e) { showMessage(e.message, 'error'); }
+  }
 }
 
 async function initNominationView() {
