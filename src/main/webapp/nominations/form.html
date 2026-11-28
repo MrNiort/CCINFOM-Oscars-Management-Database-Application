@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="../css/style.css"><title>Nomination Form</title></head><body>
+<header class="site-header"><a class="brand" href="../index.html">&#9733; Oscars Management</a><nav><a href="../movies/list.html">Movies</a><a href="../nominees/list.html">Nominees</a><a href="../nominations/list.html">Nominations</a><a href="../categories/list.html">Categories</a><a href="../reports/index.html">Reports</a></nav></header><main class="container">
+<h1 id="formTitle">Add Nomination</h1>
+<div id="message"></div>
+<form id="nomForm">
+ <label>Category <select id="categoryCode" required><option value="">-- select --</option></select></label>
+ <label>Movie <select id="movieId" required><option value="">-- select --</option></select></label>
+ <label>Ceremony year <input type="number" id="ceremonyYear" min="1929" required></label>
+ <label>Result <select id="result" required><option value="Nominated">Nominated</option><option value="Won">Won</option></select></label>
+ <button type="submit">Save</button> <a class="btn btn-secondary" href="list.html">Cancel</a>
+</form>
+</main>
+<script src="../js/common.js"></script><script src="../js/nominations.js"></script>
+<script>initNominationForm();</script></body></html>

@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="../css/style.css"><title>Category Winners</title></head><body>
+<header class="site-header"><a class="brand" href="../index.html">&#9733; Oscars Management</a><nav><a href="../movies/list.html">Movies</a><a href="../nominees/list.html">Nominees</a><a href="../nominations/list.html">Nominations</a><a href="../categories/list.html">Categories</a><a href="../reports/index.html">Reports</a></nav></header><main class="container">
+<h1>&#127942; Category Winners</h1>
+<div id="message"></div>
+<div class="toolbar">
+ <label>Ceremony year (blank = all) <input type="number" id="filterYear"></label>
+ <button onclick="loadCategoryWinners()">Generate</button>
+ <a class="btn btn-secondary" href="index.html">Back to reports</a>
+</div>
+<div class="table-wrap"><table><thead><tr><th>Year</th><th>Group</th><th>Category</th><th>Movie</th><th>Winner(s)</th></tr></thead>
+<tbody id="winnersBody"></tbody></table></div>
+</main>
+<script src="../js/common.js"></script><script src="../js/reports.js"></script>
+<script>loadCategoryWinners();</script></body></html>
