@@ -35,7 +35,7 @@ public class MovieController extends HttpServlet {
                         send(resp, 200, m);
                 }
             } else {
-                send(resp, 200, service.list(req.getParameter("search"), req.getParameter("genre")));
+                send(resp, 200, service.list(req.getParameter("search"), req.getParameter("genre"), req.getParameter("sort")));
             }
         } catch (Exception e) {
             fail(resp, e);
