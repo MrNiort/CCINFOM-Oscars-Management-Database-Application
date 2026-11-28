@@ -11,53 +11,90 @@
 * { box-sizing: border-box; }
 body { margin: 0; font-family: system-ui, "Segoe UI", sans-serif; background: var(--white); color: var(--black); line-height: 1.5; }
 h1, h2 { font-family: Georgia, "Times New Roman", serif; }
-h1 { margin-top: 0; color: var(--red); }
+h1 { margin-top: 0; color: var(--red); border-bottom: 1px solid var(--gold-dark); padding-bottom: 10px; }
 h2 { margin: 28px 0 8px; }
 .muted { color: var(--charcoal); margin-top: 0; }
-
-nav { background: var(--black); padding: 12px 24px; border-bottom: 3px solid var(--gold-dark); }
-nav a { color: var(--gold-light); margin-right: 16px; text-decoration: none; font-weight: 600; }
-nav a:hover { color: var(--white); }
-
-main { max-width: 1000px; margin: 24px auto; padding: 0 16px; }
 a { color: var(--red); }
 
 a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
   outline: 2px solid var(--gold-dark); outline-offset: 2px;
 }
 
-.toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+/* ---------- header: supports <nav> alone and <header class="site-header"> ---------- */
+nav { background: var(--black); padding: 12px 24px; border-bottom: 3px solid var(--gold-dark); }
+nav a { color: var(--gold-light); margin-right: 16px; text-decoration: none; font-weight: 600; }
+nav a:hover { color: var(--white); }
+
+.site-header { background: var(--black); border-bottom: 3px solid var(--gold-dark); padding: 12px 24px;
+               display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.site-header .brand { font-family: Georgia, "Times New Roman", serif; font-size: 1.2rem; letter-spacing: 2px;
+                      text-transform: uppercase; color: var(--gold-light); text-decoration: none; }
+.site-header nav { background: none; padding: 0; border: 0; }
+.site-header nav a { margin: 0 0 0 16px; font-size: 0.95rem; }
+
+/* ---------- page container: supports <main> and .container ---------- */
+main, .container { max-width: 1100px; margin: 24px auto; padding: 0 16px 32px; }
+
+/* ---------- toolbar ---------- */
+.toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 16px 0; }
+.toolbar label { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-weight: 600; }
+.toolbar input { width: 130px; margin: 0; }
+.toolbar input[type="text"] { width: 220px; }
+.toolbar select { width: auto; margin: 0; }
+
+/* ---------- forms ---------- */
 input, select { padding: 8px; border: 1px solid var(--charcoal); border-radius: 4px; font: inherit; background: var(--white); color: var(--black); }
+form, .panel { display: grid; gap: 12px; max-width: 480px; padding: 20px; background: var(--white);
+               border: 1px solid var(--gold-dark); border-radius: 8px; }
+form label { display: grid; gap: 4px; font-weight: 600; }
+form input, form select { width: 100%; }
+.actions { display: flex; gap: 8px; margin: 16px 0; }
 
-.btn { display: inline-block; padding: 8px 14px; border: 1px solid var(--charcoal); border-radius: 4px;
-       background: var(--white); color: var(--black); cursor: pointer; text-decoration: none; font: inherit; }
-.btn:hover { background: var(--gold-light); }
-.btn.primary { background: var(--gold-dark); border-color: var(--gold-dark); color: var(--black); font-weight: 600; }
-.btn.primary:hover { background: var(--gold-light); }
-.btn.danger { background: var(--red); border-color: var(--red); color: var(--white); }
-.btn.danger:hover { background: var(--black); border-color: var(--black); }
+/* ---------- buttons ----------
+   .btn / button        = primary (Dark Gold)
+   .btn-secondary       = outline (White)
+   .btn-danger          = Oscars Red
+   .btn.primary and .btn.danger are kept as aliases */
+.btn, button { display: inline-block; padding: 8px 14px; border: 1px solid var(--gold-dark); border-radius: 4px;
+               background: var(--gold-dark); color: var(--black); cursor: pointer; text-decoration: none;
+               font: inherit; font-weight: 600; }
+.btn:hover, button:hover { background: var(--gold-light); color: var(--black); }
+.btn-secondary, .btn.secondary { background: var(--white); border-color: var(--charcoal); font-weight: normal; }
+.btn-secondary:hover, .btn.secondary:hover { background: var(--gold-light); }
+.btn-danger, .btn.danger { background: var(--red); border-color: var(--red); color: var(--white); font-weight: normal; }
+.btn-danger:hover, .btn.danger:hover { background: var(--black); border-color: var(--black); color: var(--white); }
 
+/* ---------- tables ---------- */
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; background: var(--white); border: 1px solid var(--gold-dark); }
 th, td { padding: 10px; border-bottom: 1px solid var(--gold-light); text-align: left; vertical-align: top; }
 th { background: var(--gold-light); color: var(--black); }
+.nowrap { white-space: nowrap; }
 
+/* ---------- messages (showMessage in common.js) ---------- */
+#message:empty { display: none; }
 .message { margin-bottom: 12px; border-radius: 4px; }
 .message.success, .message.error { padding: 10px 14px; }
 .message.success { background: var(--gold-light); color: var(--black); border: 1px solid var(--gold-dark); }
 .message.error { background: var(--white); color: var(--red); border: 1px solid var(--red); }
 
-form { display: grid; gap: 12px; max-width: 480px; }
-form label { display: grid; gap: 4px; font-weight: 600; }
-.actions { display: flex; gap: 8px; margin: 16px 0; }
+/* ---------- detail (view) pages: <dl><dt>..</dt><dd>..</dd></dl> ---------- */
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 24px; margin: 0 0 16px; padding: 16px 20px;
+     background: var(--gold-light); border-left: 4px solid var(--gold-dark); }
+dt { color: var(--charcoal); }
+dd { margin: 0; font-weight: 600; }
 
-/* view page */
-.details { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px;
-           margin: 0; padding: 16px; background: var(--gold-light); border-left: 4px solid var(--gold-dark); }
-.details dt { color: var(--charcoal); font-size: 0.85rem; }
-.details dd { margin: 0; font-weight: 600; }
-
-.badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; }
-.badge.won { background: var(--red); color: var(--white); }
-.badge.nominated { border: 1px solid var(--charcoal); color: var(--charcoal); }
+/* ---------- badges: .badge-won / .badge-nominated, with .badge.won / .badge.nominated aliases ---------- */
+.badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; white-space: nowrap; }
+.badge-won, .badge.won { background: var(--red); color: var(--white); }
+.badge-nominated, .badge.nominated { border: 1px solid var(--charcoal); color: var(--charcoal); }
 .nominees { margin: 0; padding: 0; list-style: none; }
+
+@media (max-width: 600px) {
+  main, .container { padding: 0 10px 24px; }
+  th, td { padding: 8px; font-size: 0.85rem; }
+  dl { grid-template-columns: 1fr; gap: 2px; }
+  dd { margin-bottom: 8px; }
+}
+
+form .actions .btn, form .actions button { flex: 1; text-align: center; }
