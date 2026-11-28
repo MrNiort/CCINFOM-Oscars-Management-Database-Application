@@ -13,8 +13,8 @@ import com.ccinfom.oscars.model.Movie;
 public class MovieService {
     private final MovieDAO dao = new MovieDAO();
 
-    public List<Movie> list(String search, String genre) throws SQLException {
-        return dao.findAll(search, genre);
+    public List<Movie> list(String search, String genre, String sort) throws SQLException {
+        return dao.findAll(search, genre, sort);
     }
 
     public List<Map<String, Object>> getNominations(int movieId) throws SQLException {

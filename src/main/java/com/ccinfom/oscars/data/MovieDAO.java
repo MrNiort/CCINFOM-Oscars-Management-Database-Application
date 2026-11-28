@@ -15,6 +15,13 @@ import java.util.Map;
 import com.ccinfom.oscars.model.Movie;
 
 public class MovieDAO {
+    private static final Map<String, String> SORTS = Map.of(
+        "id", "movie_id",
+        "id_desc", "movie_id DESC",
+        "title", "movie_title",
+        "title_desc", "movie_title DESC",
+        "release_desc", "release_date DESC");
+
     private Movie map(ResultSet rs) throws SQLException {
         Movie m = new Movie();
         m.setMovieId(rs.getInt("movie_id"));
@@ -27,7 +34,7 @@ public class MovieDAO {
         return m;
     }
 
-    public List<Movie> findAll(String search, String genre) throws SQLException {
+    public List<Movie> findAll(String search, String genre, String sort) throws SQLException {
         StringBuilder sql = new StringBuilder("SELECT * FROM movie WHERE 1=1");
         List<Object> params = new ArrayList<>();
         if (search != null && !search.isBlank()) {
@@ -38,7 +45,8 @@ public class MovieDAO {
             sql.append(" AND genre = ?");
             params.add(genre.trim());
         }
-        sql.append(" ORDER BY movie_title");
+        String order = (sort == null) ? "movie_id" : SORTS.getOrDefault(sort, "movie_id");
+        sql.append(" ORDER BY ").append(order);
         List<Movie> list = new ArrayList<>();
         try (Connection c = DBConnection.getConnection();
              PreparedStatement ps = c.prepareStatement(sql.toString())) {
