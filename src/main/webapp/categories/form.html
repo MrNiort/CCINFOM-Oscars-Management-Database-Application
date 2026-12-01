@@ -18,44 +18,48 @@
       </div>
       <a href="list.html" class="btn btn-outline">&#8592; Back to List</a>
     </div>
-    <div id="message"></div>
+    <div id="alertBox" class="alert"></div>
 
     <div class="card">
-      <form id="categoryForm" class="form-panel">
-        <div class="form-grid">
-          <div class="field">
+      <form id="categoryForm">
+        <div class="form-row">
+          <div class="form-group">
             <label for="categoryCode">Category code (max 5 characters)</label>
-            <input id="categoryCode" type="text" maxlength="5" placeholder="e.g. BPIC" required>
+            <input id="categoryCode" class="form-control" type="text" maxlength="5" placeholder="e.g. BPIC" required>
           </div>
-          <div class="field">
+          <div class="form-group">
             <label for="categoryName">Category name</label>
-            <input id="categoryName" type="text" maxlength="100" required>
+            <input id="categoryName" class="form-control" type="text" maxlength="100" required>
           </div>
-          <div class="field">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
             <label for="categoryGroup">Category group</label>
-            <input id="categoryGroup" type="text" maxlength="45" placeholder="e.g. Acting" required>
+            <input id="categoryGroup" class="form-control" type="text" maxlength="45" placeholder="e.g. Acting" required>
           </div>
-          <div class="field">
+          <div class="form-group">
             <label for="awardType">Award type</label>
-            <select id="awardType" required>
+            <select id="awardType" class="form-control" required>
               <option value="Film">Film</option>
               <option value="Individual">Individual</option>
             </select>
           </div>
-          <div class="field">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
             <label for="yearIntroduced">Year introduced</label>
-            <input id="yearIntroduced" type="number" min="1927" max="2100" required>
+            <input id="yearIntroduced" class="form-control" type="number" min="1927" max="2100" required>
           </div>
-          <div class="field">
+          <div class="form-group">
             <label for="status">Status</label>
-            <select id="status" required>
+            <select id="status" class="form-control" required>
               <option value="Active">Active</option>
               <option value="Discontinued">Discontinued</option>
             </select>
           </div>
         </div>
         <div class="actions">
-          <button type="submit" class="btn btn-gold">Save</button>
+          <button type="submit" class="btn btn-gold" id="submitBtn">Save Category</button>
           <a class="btn btn-outline" href="list.html">Cancel</a>
         </div>
       </form>

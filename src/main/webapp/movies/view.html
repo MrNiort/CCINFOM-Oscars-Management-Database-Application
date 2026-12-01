@@ -4,18 +4,20 @@
 <body class="record-page record-view-page">
 <header class="site-header"><a class="brand" href="../index.html">&#9733; Oscars Management</a><nav><a href="../movies/list.html">Movies</a><a href="../nominees/list.html">Nominees</a><a href="../nominations/list.html">Nominations</a><a href="../categories/list.html">Categories</a><a href="../reports/index.html">Reports</a></nav></header>
 <main class="container">
-  <h1 id="movieHeading">Movie Details</h1>
-  <div id="message"></div>
-  <dl>
-    <dt>Director</dt><dd data-field="director"></dd>
-    <dt>Genre</dt><dd data-field="genre"></dd>
-    <dt>Duration (minutes)</dt><dd data-field="durationInMinutes"></dd>
-    <dt>Age rating</dt><dd data-field="ageRating"></dd>
-    <dt>Release date</dt><dd data-field="releaseDate"></dd>
-  </dl>
-  <div class="toolbar">
-    <a class="btn" id="editLink" href="form.html">Edit</a>
-    <a class="btn btn-secondary" href="list.html">Back to list</a>
+  <div class="page-header">
+    <div>
+      <h1 id="movieHeading">Movie Details</h1>
+      <p class="subtitle" id="movieSubtitle"></p>
+    </div>
+    <div class="btn-group">
+      <a href="list.html" class="btn btn-outline">&#8592; Back</a>
+      <a class="btn btn-gold" id="editLink" href="form.html">Edit</a>
+      <button type="button" class="btn btn-danger" id="deleteBtn">Delete</button>
+    </div>
+  </div>
+  <div id="alertBox" class="alert"></div>
+  <div class="card" id="detailCard">
+    <div class="loading-overlay"><div class="spinner"></div><span>Loading movie...</span></div>
   </div>
 
   <h2>Nominations</h2>
