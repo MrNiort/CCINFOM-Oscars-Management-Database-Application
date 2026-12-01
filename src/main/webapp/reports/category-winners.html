@@ -18,9 +18,14 @@
     </div>
     <div id="message"></div>
     <div class="toolbar">
-      <label class="filter-label" for="filterYear">Ceremony Year (optional):</label>
-      <input type="number" id="filterYear" class="form-control report-year-input" min="1929" max="2099" placeholder="e.g. 2026">
-      <button class="btn btn-gold" onclick="loadCategoryWinners()">Generate Report</button>
+      <label class="filter-label" for="yearMode">Report range:</label>
+      <select id="yearMode">
+        <option value="all">Across all years</option>
+        <option value="year">Specific ceremony year</option>
+      </select>
+      <label class="filter-label" for="filterYear">Ceremony Year:</label>
+      <input type="number" id="filterYear" class="form-control report-year-input" min="1929" max="2099" placeholder="e.g. 2026" disabled>
+      <button type="button" class="btn btn-gold" onclick="loadCategoryWinners()">Generate Report</button>
     </div>
 
     <div class="stats-row" id="categoryWinnersStatsRow" style="display: none;">
@@ -66,6 +71,6 @@
   </main>
   <script src="../js/common.js"></script>
   <script src="../js/reports.js"></script>
-  <script>loadCategoryWinners();</script>
+  <script>initCategoryWinners();</script>
 </body>
 </html>
