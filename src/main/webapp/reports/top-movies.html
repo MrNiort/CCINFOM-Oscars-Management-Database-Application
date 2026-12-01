@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="../css/style.css">
+  <title>Top Movies Report</title>
+</head>
+<body class="report-page">
+<header class="site-header"><a class="brand" href="../index.html">&#9733; Oscars Management</a><nav><a href="../movies/list.html">Movies</a><a href="../nominees/list.html">Nominees</a><a href="../nominations/list.html">Nominations</a><a href="../categories/list.html">Categories</a><a href="../reports/index.html">Reports</a></nav></header>
+<main class="container">
+  <div class="page-header">
+    <div>
+      <h1>Top Movies Report</h1>
+      <p class="subtitle">Movies ranked by nominations and wins for a specific ceremony year</p>
+    </div>
+    <a class="btn btn-outline" href="index.html">&#8592; All Reports</a>
+  </div>
+  <div id="message"></div>
+  <div class="toolbar">
+    <label class="filter-label" for="yearInput">Ceremony Year:</label>
+    <input type="number" id="yearInput" class="form-control report-year-input" min="1929" max="2099" placeholder="e.g. 2026">
+    <button class="btn btn-gold" id="generateBtn">Generate Report</button>
+  </div>
+
+  <div class="stats-row" id="topStatsRow" style="display: none;">
+    <div class="stat-card">
+      <div class="stat-value" id="statMovies">0</div>
+      <div class="stat-label">Movies in Report</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="statMovieNominations">0</div>
+      <div class="stat-label">Nominations in Report</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="statMovieWins">0</div>
+      <div class="stat-label">Wins in Report</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="statMovieWinRate">0%</div>
+      <div class="stat-label">Win Rate</div>
+    </div>
+  </div>
+
+  <section class="report-chart-panel" id="topChartPanel" aria-labelledby="topChartTitle" hidden>
+    <div class="report-chart-heading">
+      <div>
+        <h2 id="topChartTitle">Top 10 Movies</h2>
+        <p>Top movies by nominations and wins for this ceremony year</p>
+      </div>
+    </div>
+    <div class="report-chart" id="topMoviesChart"></div>
+  </section>
+
+  <div class="card" id="topReportCard" style="display: none;">
+    <div class="card-header">
+      <h2 id="topReportHeading">Results</h2>
+    </div>
+    <div class="table-wrapper">
+      <table>
+        <thead><tr><th>Rank</th><th>Movie</th><th>Director</th><th>Nominations</th><th>Wins</th></tr></thead>
+        <tbody id="topBody"></tbody>
+      </table>
+    </div>
+  </div>
+</main>
+<script src="../js/common.js"></script>
+<script src="../js/reports.js"></script>
+<script>initTopMovies();</script>
+</body>
+</html>

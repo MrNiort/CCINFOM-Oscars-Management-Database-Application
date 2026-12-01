@@ -1,14 +1,71 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="../css/style.css"><title>Category Winners</title></head><body>
-<header class="site-header"><a class="brand" href="../index.html">&#9733; Oscars Management</a><nav><a href="../movies/list.html">Movies</a><a href="../nominees/list.html">Nominees</a><a href="../nominations/list.html">Nominations</a><a href="../categories/list.html">Categories</a><a href="../reports/index.html">Reports</a></nav></header><main class="container">
-<h1>&#127942; Category Winners</h1>
-<div id="message"></div>
-<div class="toolbar">
- <label>Ceremony year (blank = all) <input type="number" id="filterYear"></label>
- <button onclick="loadCategoryWinners()">Generate</button>
- <a class="btn btn-secondary" href="index.html">Back to reports</a>
-</div>
-<div class="table-wrap"><table><thead><tr><th>Year</th><th>Group</th><th>Category</th><th>Movie</th><th>Winner(s)</th></tr></thead>
-<tbody id="winnersBody"></tbody></table></div>
-</main>
-<script src="../js/common.js"></script><script src="../js/reports.js"></script>
-<script>loadCategoryWinners();</script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="../css/style.css">
+  <title>Category Winners Report</title>
+</head>
+<body class="report-page">
+  <header class="site-header"><a class="brand" href="../index.html">&#9733; Oscars Management</a></header>
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h1>Category Winners Report</h1>
+        <p class="subtitle">Winning movies and nominees for a ceremony year or across all years</p>
+      </div>
+      <a class="btn btn-outline" href="index.html">&#8592; All Reports</a>
+    </div>
+    <div id="message"></div>
+    <div class="toolbar">
+      <label class="filter-label" for="filterYear">Ceremony Year (optional):</label>
+      <input type="number" id="filterYear" class="form-control report-year-input" min="1929" max="2099" placeholder="e.g. 2026">
+      <button class="btn btn-gold" onclick="loadCategoryWinners()">Generate Report</button>
+    </div>
+
+    <div class="stats-row" id="categoryWinnersStatsRow" style="display: none;">
+      <div class="stat-card">
+        <div class="stat-value" id="statWinningRecords">0</div>
+        <div class="stat-label">Winning Records</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="statWinningCategories">0</div>
+        <div class="stat-label">Categories</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="statWinningMovies">0</div>
+        <div class="stat-label">Winning Movies</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="statWinningGroups">0</div>
+        <div class="stat-label">Category Groups</div>
+      </div>
+    </div>
+
+    <section class="report-chart-panel" id="categoryWinnersChartPanel" aria-labelledby="categoryWinnersChartTitle" hidden>
+      <div class="report-chart-heading">
+        <div>
+          <h2 id="categoryWinnersChartTitle">Winners by Category Group</h2>
+          <p>Winning nominations in each group for the selected year range</p>
+        </div>
+      </div>
+      <div class="report-chart" id="categoryWinnersChart"></div>
+    </section>
+
+    <div class="card" id="categoryWinnersReportCard" style="display: none;">
+      <div class="card-header">
+        <h2 id="categoryWinnersReportHeading">Results</h2>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead><tr><th>Year</th><th>Group</th><th>Category</th><th>Movie</th><th>Winner(s)</th></tr></thead>
+          <tbody id="winnersBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+  <script src="../js/common.js"></script>
+  <script src="../js/reports.js"></script>
+  <script>loadCategoryWinners();</script>
+</body>
+</html>
