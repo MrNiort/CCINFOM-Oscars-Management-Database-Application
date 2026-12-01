@@ -74,28 +74,46 @@ async function loadNominations() {
       const act = tr.insertCell();
       act.dataset.columnKey = 'actions';
       act.className = 'nowrap';
+      const buttonGroup = document.createElement('div');
+      buttonGroup.className = 'btn-group';
       const view = document.createElement('a');
-      view.className = 'btn btn-secondary btn-sm';
+      view.className = 'btn btn-outline btn-sm';
       view.href = 'view.html?id=' + n.nominationId;
       view.textContent = 'View';
       const edit = document.createElement('a');
-      edit.className = 'btn btn-secondary btn-sm';
+      edit.className = 'btn btn-outline btn-sm';
       edit.href = 'form.html?id=' + n.nominationId;
       edit.textContent = 'Edit';
       const del = document.createElement('button');
       del.type = 'button';
       del.className = 'btn btn-danger btn-sm';
       del.textContent = 'Delete';
-      del.addEventListener('click', () => deleteNomination(n.nominationId));
-      act.append(view, ' ', edit, ' ', del);
+      del.addEventListener('click', () => deleteNomination(
+        n.nominationId,
+        n.movieTitle + ' nomination (' + n.ceremonyYear + ', ' + n.categoryCode + ')'
+      ));
+      buttonGroup.append(view, edit, del);
+      act.appendChild(buttonGroup);
     });
   } catch (e) { showMessage(e.message, 'error'); }
 }
 
-async function deleteNomination(id) {
-  if (!confirm('Delete this nomination?')) return;
-  try { await apiFetch(NOM_API + '/' + id, { method: 'DELETE' }); showMessage('Nomination deleted.', 'success'); loadNominations(); }
-  catch (e) { showMessage(e.message, 'error'); }
+function deleteNomination(id, itemName, redirectAfterDelete = false) {
+  confirmDelete(itemName || 'Nomination #' + id, async () => {
+    try {
+      await apiFetch(NOM_API + '/' + id, { method: 'DELETE' });
+      if (redirectAfterDelete) {
+        showAlert('alertBox', 'Nomination deleted. Redirecting...', 'success');
+        setTimeout(() => { location.href = 'list.html'; }, 1000);
+      } else {
+        showAlert('alertBox', `${itemName || 'Nomination #' + id} deleted successfully.`, 'success');
+        loadNominations();
+      }
+    } catch (e) {
+      if (redirectAfterDelete) showAlert('alertBox', e.message, 'error', 0);
+      else showMessage(e.message, 'error');
+    }
+  });
 }
 
 function fillSelect(id, items, valueKey, labelKey) {
@@ -114,18 +132,20 @@ async function initNominationForm() {
   else problems.push('movies (' + movies.reason.message + ')');
   if (cats.status === 'fulfilled') fillSelect('categoryCode', cats.value, 'categoryCode', 'categoryName');
   else problems.push('categories (' + cats.reason.message + ')');
-  if (problems.length) showMessage('Could not load ' + problems.join(' and ') + '.', 'error');
+  if (problems.length) showAlert('alertBox', 'Could not load ' + problems.join(' and ') + '.', 'error', 0);
 
   if (id) {
     try {
       document.getElementById('formTitle').textContent = 'Edit Nomination';
+      document.getElementById('submitBtn').textContent = 'Update Nomination';
       const n = await apiFetch(NOM_API + '/' + id);
       ['movieId', 'categoryCode', 'ceremonyYear', 'result'].forEach(k => document.getElementById(k).value = n[k]);
-    } catch (e) { showMessage(e.message, 'error'); }
+    } catch (e) { showAlert('alertBox', e.message, 'error', 0); }
   }
 
   document.getElementById('nomForm').onsubmit = async ev => {
     ev.preventDefault();
+    hideAlert('alertBox');
     const data = {
       movieId: +document.getElementById('movieId').value,
       categoryCode: document.getElementById('categoryCode').value,
@@ -133,19 +153,73 @@ async function initNominationForm() {
       result: document.getElementById('result').value
     };
     try {
-      await apiFetch(NOM_API + (id ? '/' + id : ''), { method: id ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
-      location.href = 'list.html';
-    } catch (e) { showMessage(e.message, 'error'); }
+      if (data.result === 'Won') {
+        const params = new URLSearchParams({
+          year: String(data.ceremonyYear),
+          categoryCode: data.categoryCode,
+          result: 'Won'
+        });
+        const winners = await apiFetch(NOM_API + '?' + params.toString());
+        const hasOtherWinner = winners.some(n => Number(n.nominationId) !== Number(id || 0));
+        if (hasOtherWinner) {
+          showAlert(
+            'alertBox',
+            `A winner is already recorded for this category in ${data.ceremonyYear}. Each category can have only one winner per ceremony year.`,
+            'error',
+            0
+          );
+          return;
+        }
+      }
+
+      if (id) {
+        await apiFetch(NOM_API + '/' + id, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+        showAlert('alertBox', 'Nomination updated successfully!', 'success');
+      } else {
+        const result = await apiFetch(NOM_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+        showAlert('alertBox', `Nomination created successfully! (ID: ${result.nominationId})`, 'success');
+        setTimeout(() => {
+          location.href = `view.html?id=${result.nominationId}`;
+        }, 1200);
+      }
+    } catch (e) { showAlert('alertBox', e.message, 'error', 0); }
   };
 }
 
 async function initNominationView() {
   const id = new URLSearchParams(location.search).get('id');
+  if (!id) {
+    showAlert('alertBox', 'No nomination selected. Open a nomination from the list.', 'error', 0);
+    document.getElementById('detailCard').innerHTML = '<div class="empty-state"><p>No nomination selected.</p></div>';
+    return;
+  }
   try {
     const n = await apiFetch(NOM_API + '/' + id);
-    const set = (k, v) => document.getElementById(k).textContent = v;
-    set('vYear', n.ceremonyYear); set('vCategory', n.categoryName); set('vMovie', n.movieTitle);
-    set('vNominees', n.nominees || '(none recorded)'); set('vResult', n.result);
+    document.title = n.categoryName + ' - Nomination details';
+    document.getElementById('nominationHeading').textContent = n.categoryName || 'Nomination Details';
+    document.getElementById('nominationSubtitle').textContent = 'Nomination ID: ' + n.nominationId;
     document.getElementById('editLink').href = 'form.html?id=' + id;
-  } catch (e) { showMessage(e.message, 'error'); }
+    document.getElementById('detailCard').innerHTML = `
+      <div class="detail-grid">
+        <span class="detail-label">Nomination ID</span><span class="detail-value">${esc(n.nominationId)}</span>
+        <span class="detail-label">Ceremony year</span><span class="detail-value">${esc(n.ceremonyYear)}</span>
+        <span class="detail-label">Result</span>
+        <span class="detail-value"><span class="badge ${n.result === 'Won' ? 'badge-won' : 'badge-nominated'}">${esc(n.result)}</span></span>
+        <span class="detail-label">Movie ID</span><span class="detail-value">${esc(n.movieId)}</span>
+        <span class="detail-label">Movie</span><span class="detail-value">${esc(n.movieTitle || '—')}</span>
+        <span class="detail-label">Category code</span><span class="detail-value">${esc(n.categoryCode)}</span>
+        <span class="detail-label">Category</span><span class="detail-value">${esc(n.categoryName || '—')}</span>
+        <span class="detail-label">Nominee(s)</span><span class="detail-value">${esc(n.nominees || '(none recorded)')}</span>
+      </div>`;
+    document.getElementById('deleteBtn').addEventListener('click', () => {
+      deleteNomination(
+        n.nominationId,
+        n.movieTitle + ' nomination (' + n.ceremonyYear + ', ' + n.categoryCode + ')',
+        true
+      );
+    });
+  } catch (e) {
+    showAlert('alertBox', e.message, 'error', 0);
+    document.getElementById('detailCard').innerHTML = '<div class="empty-state"><p>Could not load nomination details.</p></div>';
+  }
 }

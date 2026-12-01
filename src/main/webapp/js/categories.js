@@ -35,9 +35,11 @@ async function loadCategories() {
         <td data-column-key="year">${escapeHtml(c.yearIntroduced)}</td>
         <td data-column-key="status"><span class="badge badge-${c.status.toLowerCase()}">${escapeHtml(c.status)}</span></td>
         <td class="actions" data-column-key="actions">
-          <a class="btn btn-secondary btn-sm" href="view.html?code=${encodeURIComponent(c.categoryCode)}">View</a>
-          <a class="btn btn-secondary btn-sm" href="form.html?code=${encodeURIComponent(c.categoryCode)}">Edit</a>
-          <button class="btn btn-danger btn-sm" onclick="deleteCategory('${escapeHtml(c.categoryCode)}')">Delete</button>
+          <div class="btn-group">
+            <a class="btn btn-outline btn-sm" href="view.html?code=${encodeURIComponent(c.categoryCode)}">View</a>
+            <a class="btn btn-outline btn-sm" href="form.html?code=${encodeURIComponent(c.categoryCode)}">Edit</a>
+            <button class="btn btn-danger btn-sm" onclick="deleteCategory('${escapeHtml(c.categoryCode)}')">Delete</button>
+          </div>
         </td>
       </tr>`;
     }).join('');
@@ -46,15 +48,22 @@ async function loadCategories() {
   }
 }
 
-async function deleteCategory(code) {
-  if (!confirm(`Delete category ${code}?`)) return;
-  try {
-    await apiFetch(`/api/categories?code=${encodeURIComponent(code)}`, { method: 'DELETE' });
-    showMessage('Category deleted successfully.', 'success');
-    loadCategories();
-  } catch (err) {
-    showMessage(err.message, 'error');
-  }
+function deleteCategory(code, displayName, redirectAfterDelete = false) {
+  confirmDelete(displayName || 'Category ' + code, async () => {
+    try {
+      await apiFetch(`/api/categories?code=${encodeURIComponent(code)}`, { method: 'DELETE' });
+      if (redirectAfterDelete) {
+        showAlert('alertBox', 'Category deleted. Redirecting...', 'success');
+        setTimeout(() => { location.href = 'list.html'; }, 1000);
+      } else {
+        showAlert('alertBox', `${displayName || 'Category ' + code} deleted successfully.`, 'success');
+        loadCategories();
+      }
+    } catch (err) {
+      if (redirectAfterDelete) showAlert('alertBox', err.message, 'error', 0);
+      else showMessage(err.message, 'error');
+    }
+  });
 }
 
 async function initCategoryForm() {
@@ -63,6 +72,7 @@ async function initCategoryForm() {
 
   if (code) {
     document.getElementById('formTitle').textContent = 'Edit Category';
+    document.getElementById('submitBtn').textContent = 'Update Category';
     codeInput.readOnly = true;
     try {
       const data = await apiFetch(`/api/categories?code=${encodeURIComponent(code)}`);
@@ -74,13 +84,13 @@ async function initCategoryForm() {
       document.getElementById('yearIntroduced').value = c.yearIntroduced;
       document.getElementById('status').value = c.status;
     } catch (err) {
-      showMessage(err.message, 'error');
+      showAlert('alertBox', err.message, 'error', 0);
     }
   }
 
   document.getElementById('categoryForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    clearMessage();
+    hideAlert('alertBox');
     const payload = {
       categoryCode: codeInput.value.trim().toUpperCase(),
       categoryName: document.getElementById('categoryName').value.trim(),
@@ -90,13 +100,21 @@ async function initCategoryForm() {
       status: document.getElementById('status').value
     };
     try {
-      await apiFetch('/api/categories', {
+      const result = await apiFetch('/api/categories', {
         method: code ? 'PUT' : 'POST',
         body: JSON.stringify(payload)
       });
-      window.location.href = 'list.html';
+      if (code) {
+        showAlert('alertBox', 'Category updated successfully!', 'success');
+      } else {
+        const categoryCode = result.categoryCode;
+        showAlert('alertBox', `Category created successfully! (${categoryCode})`, 'success');
+        setTimeout(() => {
+          window.location.href = `view.html?code=${encodeURIComponent(categoryCode)}`;
+        }, 1200);
+      }
     } catch (err) {
-      showMessage(err.message, 'error');
+      showAlert('alertBox', err.message, 'error', 0);
     }
   });
 }
@@ -104,20 +122,30 @@ async function initCategoryForm() {
 async function loadCategoryView() {
   const code = getQueryParam('code');
   if (!code) {
-    showMessage('Missing category code.', 'error');
+    showAlert('alertBox', 'Missing category code.', 'error', 0);
+    document.getElementById('detailCard').innerHTML = '<div class="empty-state"><p>Missing category code.</p></div>';
     return;
   }
   try {
     const data = await apiFetch(`/api/categories?code=${encodeURIComponent(code)}`);
     const c = data.category;
-    document.getElementById('categoryDetails').innerHTML = `
-      <dt>Category Code</dt><dd>${escapeHtml(c.categoryCode)}</dd>
-      <dt>Category Name</dt><dd>${escapeHtml(c.categoryName)}</dd>
-      <dt>Category Group</dt><dd>${escapeHtml(c.categoryGroup)}</dd>
-      <dt>Award Type</dt><dd>${escapeHtml(c.awardType)}</dd>
-      <dt>Year Introduced</dt><dd>${escapeHtml(c.yearIntroduced)}</dd>
-      <dt>Status</dt><dd><span class="badge badge-${c.status.toLowerCase()}">${escapeHtml(c.status)}</span></dd>`;
+    document.title = c.categoryName + ' - Category details';
+    document.getElementById('categoryHeading').textContent = c.categoryName;
+    document.getElementById('categorySubtitle').textContent = 'Category code: ' + c.categoryCode;
     document.getElementById('editLink').href = `form.html?code=${encodeURIComponent(c.categoryCode)}`;
+    document.getElementById('detailCard').innerHTML = `
+      <div class="detail-grid">
+        <span class="detail-label">Category code</span><span class="detail-value">${escapeHtml(c.categoryCode)}</span>
+        <span class="detail-label">Category name</span><span class="detail-value">${escapeHtml(c.categoryName)}</span>
+        <span class="detail-label">Category group</span><span class="detail-value">${escapeHtml(c.categoryGroup)}</span>
+        <span class="detail-label">Award type</span><span class="detail-value">${escapeHtml(c.awardType)}</span>
+        <span class="detail-label">Year introduced</span><span class="detail-value">${escapeHtml(c.yearIntroduced)}</span>
+        <span class="detail-label">Status</span>
+        <span class="detail-value"><span class="badge badge-${c.status.toLowerCase()}">${escapeHtml(c.status)}</span></span>
+      </div>`;
+    document.getElementById('deleteBtn').addEventListener('click', () => {
+      deleteCategory(c.categoryCode, c.categoryName, true);
+    });
 
     const tbody = document.getElementById('relatedNominationsBody');
     const noms = data.nominations || [];
@@ -140,6 +168,7 @@ async function loadCategoryView() {
           </tr>`).join('')
       : '<tr><td colspan="6">No related nominations recorded for this category.</td></tr>';
   } catch (err) {
-    showMessage(err.message, 'error');
+    showAlert('alertBox', err.message, 'error', 0);
+    document.getElementById('detailCard').innerHTML = '<div class="empty-state"><p>Could not load category details.</p></div>';
   }
 }

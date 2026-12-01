@@ -80,41 +80,52 @@ function renderRows(movies) {
     const actions = document.createElement('td');
     actions.dataset.columnKey = 'actions';
     actions.className = 'nowrap';
+    const buttonGroup = document.createElement('div');
+    buttonGroup.className = 'btn-group';
     const view = document.createElement('a');
-    view.className = 'btn btn-secondary';
+    view.className = 'btn btn-outline btn-sm';
     view.href = 'view.html?id=' + m.movieId;
     view.textContent = 'View';
     const edit = document.createElement('a');
-    edit.className = 'btn btn-secondary';
+    edit.className = 'btn btn-outline btn-sm';
     edit.href = 'form.html?id=' + m.movieId;
     edit.textContent = 'Edit';
     const del = document.createElement('button');
     del.type = 'button';
-    del.className = 'btn btn-danger';
+    del.className = 'btn btn-danger btn-sm';
     del.textContent = 'Delete';
     del.addEventListener('click', () => deleteMovie(m.movieId, m.movieTitle));
-    actions.append(view, ' ', edit, ' ', del);
+    buttonGroup.append(view, edit, del);
+    actions.appendChild(buttonGroup);
     tr.appendChild(actions);
     body.appendChild(tr);
   }
 }
 
-async function deleteMovie(id, title) {
-  if (!confirm('Delete "' + title + '"?')) return;
-  try {
-    await api('/movies?id=' + id, { method: 'DELETE' });
-    showMessage('Movie deleted.', 'success');
-    await loadMovies();
-  } catch (e) {
-    showMessage(e.message, 'error');
-  }
+function deleteMovie(id, title, redirectAfterDelete = false) {
+  confirmDelete(title, async () => {
+    try {
+      await api('/movies?id=' + id, { method: 'DELETE' });
+      if (redirectAfterDelete) {
+        showAlert('alertBox', 'Movie deleted. Redirecting...', 'success');
+        setTimeout(() => { location.href = 'list.html'; }, 1000);
+      } else {
+        showAlert('alertBox', `${title} deleted successfully.`, 'success');
+        await loadMovies();
+      }
+    } catch (e) {
+      if (redirectAfterDelete) showAlert('alertBox', e.message, 'error', 0);
+      else showMessage(e.message, 'error');
+    }
+  });
 }
 
 // view page (movies and related nominations)
 async function initMovieView() {
   const id = new URLSearchParams(location.search).get('id');
   if (!id) {
-    showMessage('No movie selected. Open a movie from the list.', 'error');
+    showAlert('alertBox', 'No movie selected. Open a movie from the list.', 'error', 0);
+    document.getElementById('detailCard').innerHTML = '<div class="empty-state"><p>No movie selected.</p></div>';
     return;
   }
   const q = '/movies?id=' + encodeURIComponent(id);
@@ -123,17 +134,28 @@ async function initMovieView() {
     renderDetails(movie);
     renderNominations(rows);
   } catch (e) {
-    showMessage(e.message, 'error');
+    showAlert('alertBox', e.message, 'error', 0);
+    document.getElementById('detailCard').innerHTML = '<div class="empty-state"><p>Could not load movie details.</p></div>';
   }
 }
 
 function renderDetails(m) {
   document.title = m.movieTitle + ' - Movie details';
   document.getElementById('movieHeading').textContent = m.movieTitle;
+  document.getElementById('movieSubtitle').textContent = 'Movie ID: ' + m.movieId;
   document.getElementById('editLink').href = 'form.html?id=' + m.movieId;
-  document.querySelectorAll('[data-field]').forEach(el => {
-    const v = m[el.dataset.field];
-    el.textContent = (v === null || v === undefined || v === '') ? '-' : v;
+  document.getElementById('detailCard').innerHTML = `
+    <div class="detail-grid">
+      <span class="detail-label">Movie ID</span><span class="detail-value">${esc(m.movieId)}</span>
+      <span class="detail-label">Movie title</span><span class="detail-value">${esc(m.movieTitle)}</span>
+      <span class="detail-label">Director</span><span class="detail-value">${esc(m.director || '—')}</span>
+      <span class="detail-label">Genre</span><span class="detail-value">${esc(m.genre || '—')}</span>
+      <span class="detail-label">Duration (minutes)</span><span class="detail-value">${esc(m.durationInMinutes)}</span>
+      <span class="detail-label">Age rating</span><span class="detail-value">${esc(m.ageRating || '—')}</span>
+      <span class="detail-label">Release date</span><span class="detail-value">${esc(m.releaseDate || '—')}</span>
+    </div>`;
+  document.getElementById('deleteBtn').addEventListener('click', () => {
+    deleteMovie(m.movieId, m.movieTitle, true);
   });
 }
 
@@ -220,17 +242,22 @@ async function initMovieForm() {
       if (id) {
         movie.movieId = Number(id);
         await api('/movies', { method: 'PUT', body: JSON.stringify(movie) });
+        showAlert('alertBox', 'Movie updated successfully!', 'success');
       } else {
-        await api('/movies', { method: 'POST', body: JSON.stringify(movie) });
+        const result = await api('/movies', { method: 'POST', body: JSON.stringify(movie) });
+        showAlert('alertBox', `Movie created successfully! (ID: ${result.movieId})`, 'success');
+        setTimeout(() => {
+          location.href = `view.html?id=${result.movieId}`;
+        }, 1200);
       }
-      location.href = 'list.html';
     } catch (err) {
-      showMessage(err.message, 'error');
+      showAlert('alertBox', err.message, 'error', 0);
     }
   });
 
   if (id) {
     document.getElementById('formTitle').textContent = 'Edit Movie';
+    document.getElementById('submitBtn').textContent = 'Update Movie';
     try {
       const m = await api('/movies?id=' + encodeURIComponent(id));
       form.elements['movieTitle'].value = m.movieTitle ?? '';
@@ -240,7 +267,7 @@ async function initMovieForm() {
       form.elements['ageRating'].value = m.ageRating ?? '';
       form.elements['releaseDate'].value = m.releaseDate ?? '';
     } catch (e) {
-      showMessage(e.message, 'error');
+      showAlert('alertBox', e.message, 'error', 0);
     }
   }
 }

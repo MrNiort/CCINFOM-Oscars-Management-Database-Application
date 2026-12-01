@@ -124,6 +124,16 @@ async function generateTopMovies() {
  *  NOMINEE ACHIEVEMENTS REPORT  (Rinon)
  * ===================================================== */
 
+function renderNomineeAchievementsMessage(message) {
+    const tbody = document.getElementById('reportTableBody');
+    tbody.replaceChildren();
+    const row = tbody.insertRow();
+    const cell = row.insertCell();
+    cell.colSpan = 6;
+    cell.textContent = message;
+    cell.style.textAlign = 'center';
+}
+
 async function generateNomineeAchievements() {
     const yearInput = document.getElementById('yearInput');
     const year = yearInput.value.trim();
@@ -157,8 +167,7 @@ async function generateNomineeAchievements() {
         const rows = await apiFetch(`/reports/nominee-achievements?year=${yearNum}`);
 
         if (rows.length === 0) {
-            showEmpty('reportTableBody',
-                `No nominees found for ceremony year ${yearNum}.`);
+            renderNomineeAchievementsMessage(`No nominees found for ceremony year ${yearNum}.`);
             document.getElementById('reportHeading').textContent = `No Results for ${yearNum}`;
             return;
         }
@@ -205,7 +214,7 @@ async function generateNomineeAchievements() {
 
     } catch (err) {
         showAlert('alertBox', err.message, 'error');
-        showEmpty('reportTableBody', 'Failed to generate report.');
+        renderNomineeAchievementsMessage('Failed to generate report.');
     }
 }
 
@@ -213,8 +222,21 @@ async function generateNomineeAchievements() {
  *  CATEGORY WINNERS REPORT  (Calingo)
  * ===================================================== */
 
+function initCategoryWinners() {
+  const yearMode = document.getElementById('yearMode');
+  const yearInput = document.getElementById('filterYear');
+  const updateYearInput = () => {
+    yearInput.disabled = yearMode.value !== 'year';
+    if (yearInput.disabled) yearInput.value = '';
+  };
+  yearMode.addEventListener('change', updateYearInput);
+  updateYearInput();
+}
+
 async function loadCategoryWinners() {
-  const year = document.getElementById('filterYear').value.trim();
+  const yearMode = document.getElementById('yearMode').value;
+  const yearInput = document.getElementById('filterYear');
+  const year = yearMode === 'year' ? yearInput.value.trim() : '';
   const body = document.getElementById('winnersBody');
   const statsRow = document.getElementById('categoryWinnersStatsRow');
   const reportCard = document.getElementById('categoryWinnersReportCard');
@@ -224,14 +246,22 @@ async function loadCategoryWinners() {
   reportCard.style.display = 'none';
   chartPanel.hidden = true;
   body.replaceChildren();
+  if (yearMode === 'year' && (!year || !Number.isInteger(Number(year)) || Number(year) < 1929 || Number(year) > 2099)) {
+    showMessage('Enter a ceremony year from 1929 to 2099, or choose Across all years.', 'error');
+    yearInput.focus();
+    return;
+  }
   try {
     const rows = await apiFetch('/api/reports/category-winners' + (year ? '?year=' + encodeURIComponent(year) : ''));
     reportCard.style.display = 'block';
     if (!rows.length) {
-      document.getElementById('categoryWinnersReportHeading').textContent = 'No Results';
+      document.getElementById('categoryWinnersReportHeading').textContent =
+        year ? 'No Results for ' + year : 'No Results Across All Years';
       const tr = body.insertRow();
       const c = tr.insertCell();
-      c.textContent = 'No winners found.';
+      c.textContent = year
+        ? 'No winners found for ceremony year ' + year + '.'
+        : 'No winners found across all years.';
       c.colSpan = 5;
       return;
     }
