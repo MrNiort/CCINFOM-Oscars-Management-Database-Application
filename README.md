@@ -8,28 +8,24 @@ The group consists of the following:
 3. Cruz, Carlos from the Bachelor of Science in Information Technology, ID 125
 4. Rinon, David from the Bachelor of Science in Information Technology, ID 124
 
-Project Structure
-CCINFOM-Oscars-Management-Database-Application/
-├── pom.xml                      Maven build (WAR, finalName "oscars")
-├── .gitignore
-├── README.md
-├── database/                    SQL scripts and the Workbench model
-│   ├── 01_schema.sql
-│   ├── 02_sample_data.sql
-│   └── OscarManagementDB.mwb
-└── src/main/
-    ├── java/com/ccinfom/oscars/
-    │   ├── model/               Movie, Nominee, Nomination, Category and report row classes
-    │   ├── data/                DBConnection and the DAOs (all SQL is here)
-    │   ├── logic/               Services (validation and business rules)
-    │   └── controller/          Servlets (JSON API under /api/...)
-    ├── resources/
-    │   ├── db.properties            your own copy, not committed
-    │   └── db.properties.example    template that is committed
-    └── webapp/
-        ├── index.html
-        ├── css/style.css
-        ├── js/                  common.js, movies.js, nominees.js, nominations.js, categories.js, reports.js, vendor/
-        ├── images/
-        ├── movies/  nominees/  nominations/  categories/    list, form and view pages
-        └── reports/             index and the four report pages
+This database application is a Java web application built with Apache Maven that is packaged as a WAR file named oscars.war. It follows a project structure to manage Oscars awards data. 
+
+pom.xml handles Maven dependencies and build configuration. 
+database/01_schema.sql is a script for creating the oscars schema and tables.
+database/02_sample_data.sql is a script for popularint initial sample records.
+database/OscarManagementDB.mwb is a MySQL Workbench Entity-Relationship (ER) model.
+
+### Backend Layer
+Under src/main/java/com/ccinfom/oscars, there are four packages:
+- model/ contains the entity classes and report rows. And each entity class represents each table in the DB schema.
+- data/ manages DBConnection and DAO files
+- logic/ implements the service layer responsible for data validation and business rules
+- controller/ contains Java servlets
+
+Database credentials are configured using the src/main/resources/db.properties.example template file.
+
+### Frontend Layer
+src/main/webapp is the frontend layer.
+This contains index.html, style.css, images (the oscars logo), and js files.
+movies/, nominees/, nominations/, and categories/ each contain form.html, view.html, and list.html.
+reports/ directory contains an index.html and four specialized report html pages.
