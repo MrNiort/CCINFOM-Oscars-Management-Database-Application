@@ -92,7 +92,7 @@ CREATE TABLE `nomination` (
   KEY `fk_nomination_category1_idx` (`category_code`),
   CONSTRAINT `fk_nomination_category1` FOREIGN KEY (`category_code`) REFERENCES `category` (`category_code`),
   CONSTRAINT `fk_nomination_movie1` FOREIGN KEY (`movie_id`) REFERENCES `movie` (`movie_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=49 DEFAULT CHARSET=utf8mb3;
+) ENGINE=InnoDB AUTO_INCREMENT=32 DEFAULT CHARSET=utf8mb3;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -101,7 +101,7 @@ CREATE TABLE `nomination` (
 
 LOCK TABLES `nomination` WRITE;
 /*!40000 ALTER TABLE `nomination` DISABLE KEYS */;
-INSERT INTO `nomination` VALUES (1,2027,'Nominated',1,'BPIC'),(2,2027,'Nominated',1,'BACT'),(3,2024,'Won',4,'BACT'),(4,2026,'Nominated',13,'BACT'),(5,2026,'Nominated',10,'BACT'),(6,2026,'Nominated',5,'BACT'),(7,2026,'Nominated',15,'BACT'),(8,2026,'Nominated',11,'BACT'),(9,2026,'Won',16,'BACTR'),(10,2026,'Nominated',16,'BACT'),(11,2026,'Won',16,'BSACT'),(12,2026,'Nominated',16,'BSACR'),(13,1973,'Nominated',17,'BSACT'),(14,1973,'Won',17,'BACT'),(15,1975,'Won',18,'BPIC'),(16,1975,'Won',18,'BDIR'),(17,1975,'Won',18,'BSACT'),(18,1975,'Won',18,'BADSP'),(19,1975,'Won',18,'BPROD'),(20,1975,'Won',18,'BSCOR'),(21,1975,'Nominated',18,'BACT'),(22,2026,'Nominated',9,'BACTR'),(23,2026,'Nominated',39,'BACTR'),(41,2026,'Nominated',6,'BACTR'),(42,2026,'Nominated',12,'BACTR'),(43,2026,'Nominated',40,'BACTR'),(44,2026,'Won',13,'BCINE'),(45,2026,'Nominated',8,'BCINE'),(46,2026,'Nominated',10,'BCINE'),(47,2026,'Nominated',5,'BCINE'),(48,2026,'Nominated',14,'BCINE');
+INSERT INTO `nomination` VALUES (1,2027,'Nominated',1,'BPIC'),(2,2027,'Nominated',1,'BACT'),(3,2024,'Won',4,'BACT'),(4,2026,'Nominated',13,'BACT'),(5,2026,'Nominated',10,'BACT'),(6,2026,'Nominated',5,'BACT'),(7,2026,'Nominated',15,'BACT'),(8,2026,'Nominated',11,'BACT'),(9,2026,'Won',16,'BACTR'),(10,2026,'Nominated',16,'BACT'),(11,2026,'Won',16,'BSACT'),(12,2026,'Nominated',16,'BSACR'),(13,1973,'Nominated',17,'BSACT'),(14,1973,'Won',17,'BACT'),(15,1975,'Won',18,'BPIC'),(16,1975,'Won',18,'BDIR'),(17,1975,'Won',18,'BSACT'),(18,1975,'Won',18,'BADSP'),(19,1975,'Won',18,'BPROD'),(20,1975,'Won',18,'BSCOR'),(21,1975,'Nominated',18,'BACT'),(22,2026,'Nominated',9,'BACTR'),(23,2026,'Nominated',39,'BACTR'),(24,2026,'Nominated',6,'BACTR'),(25,2026,'Nominated',12,'BACTR'),(26,2026,'Nominated',40,'BACTR'),(27,2026,'Won',13,'BCINE'),(28,2026,'Nominated',8,'BCINE'),(29,2026,'Nominated',10,'BCINE'),(30,2026,'Nominated',5,'BCINE'),(31,2026,'Nominated',14,'BCINE');
 /*!40000 ALTER TABLE `nomination` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -134,7 +134,7 @@ CREATE TABLE `nominee` (
 
 LOCK TABLES `nominee` WRITE;
 /*!40000 ALTER TABLE `nominee` DISABLE KEYS */;
-INSERT INTO `nominee` VALUES (1,'Downey Jr.','Robert','Male','Actor',1,2),(2,'Murphy','Cillian','Male','Actor',4,3),(3,'Jordan','Michael B.','Male','Actor',13,4),(4,'Chalamet','Timothee','Male','Actor',10,5),(5,'DiCaprio','Leonardo','Male','Actor',5,6),(6,'Moura','Wagner','Male','Actor',11,8),(7,'Hawke','Ethan','Male','Actor',15,7),(8,'Bertumen','Estefanie','Female','Actress',16,9),(9,'Malabanan','Oliver','Male','Actor',16,10),(10,'Payawal','Bryan','Male','Actor',16,11),(11,'Ching','Michelle Renee','Female','Actress',16,12),(12,'Pacino','Al','Male','Actor',17,13),(13,'Brando','Marlon','Male','Actor',17,14),(14,'Coppola','Francis Ford','Male','Director',18,16),(15,'De Niro','Robert','Male','Actor',18,17),(16,'Pacino','Al','Male','Actor',18,21),(17,'Buckley','Jessie','Female','Actress',9,22),(18,'Byrne','Rose','Female','Actress',39,23),(19,'Hudson','Kate','Female','Actress',40,43),(20,'Reinsve','Renate','Female','Actress',12,42),(21,'Stone','Emma','Female','Actress',6,41),(22,'Arkapaw','Autumn Durald','Female','Cinematographer',13,44),(23,'Laustsen','Dan','Male','Cinematographer',8,45),(24,'Khondji','Darius','Male','Cinematographer',10,46),(25,'Bauman','Michael','Male','Cinematographer',5,47),(26,'Veloso','Adolpho','Male','Cinematographer',14,48);
+INSERT INTO `nominee` VALUES (1,'Downey Jr.','Robert','Male','Actor',1,2),(2,'Murphy','Cillian','Male','Actor',4,3),(3,'Jordan','Michael B.','Male','Actor',13,4),(4,'Chalamet','Timothee','Male','Actor',10,5),(5,'DiCaprio','Leonardo','Male','Actor',5,6),(6,'Moura','Wagner','Male','Actor',11,8),(7,'Hawke','Ethan','Male','Actor',15,7),(8,'Bertumen','Estefanie','Female','Actress',16,9),(9,'Malabanan','Oliver','Male','Actor',16,10),(10,'Payawal','Bryan','Male','Actor',16,11),(11,'Ching','Michelle Renee','Female','Actress',16,12),(12,'Pacino','Al','Male','Actor',17,13),(13,'Brando','Marlon','Male','Actor',17,14),(14,'Coppola','Francis Ford','Male','Director',18,16),(15,'De Niro','Robert','Male','Actor',18,17),(16,'Pacino','Al','Male','Actor',18,21),(17,'Buckley','Jessie','Female','Actress',9,22),(18,'Byrne','Rose','Female','Actress',39,23),(19,'Hudson','Kate','Female','Actress',40,26),(20,'Reinsve','Renate','Female','Actress',12,25),(21,'Stone','Emma','Female','Actress',6,24),(22,'Arkapaw','Autumn Durald','Female','Cinematographer',13,27),(23,'Laustsen','Dan','Male','Cinematographer',8,28),(24,'Khondji','Darius','Male','Cinematographer',10,29),(25,'Bauman','Michael','Male','Cinematographer',5,30),(26,'Veloso','Adolpho','Male','Cinematographer',14,31);
 /*!40000 ALTER TABLE `nominee` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -147,4 +147,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-01 22:18:25
+-- Dump completed on 2026-12-01 23:29:24

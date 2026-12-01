@@ -72,7 +72,17 @@ function showLoading(containerId) {
 
 function showEmpty(containerId, message = 'No records found.') {
   const el = document.getElementById(containerId);
-  if (el) el.innerHTML = '<div class="empty-state"><div class="icon">&#127942;</div><p>' + esc(message) + '</p></div>';
+  if (!el) return;
+  if (el.tagName === 'TBODY') {
+    const columnCount = el.closest('table')?.tHead?.rows[0]?.cells.length || 1;
+    el.replaceChildren();
+    const row = el.insertRow();
+    const cell = row.insertCell();
+    cell.colSpan = columnCount;
+    cell.textContent = message;
+    return;
+  }
+  el.innerHTML = '<div class="empty-state"><p>' + esc(message) + '</p></div>';
 }
 
 /* ---------- misc ---------- */
