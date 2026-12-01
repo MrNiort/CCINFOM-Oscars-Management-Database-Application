@@ -15,12 +15,16 @@ import java.util.Map;
 import com.ccinfom.oscars.model.Movie;
 
 public class MovieDAO {
+
+    // The sort choice from the page is mapped to fixed SQL text (ORDER BY cannot use a ? parameter,
+    // and the URL value must never be pasted into the query).
     private static final Map<String, String> SORTS = Map.of(
         "id", "movie_id",
         "id_desc", "movie_id DESC",
-        "title", "movie_title",
+        "title", "movie_title",                       // proposal: sort movie title alphabetically
         "title_desc", "movie_title DESC",
-        "release_desc", "release_date DESC");
+        "release_desc", "release_date DESC",
+        "director", "director, movie_title");         // proposal: group by director, titles A-Z inside each group
 
     private Movie map(ResultSet rs) throws SQLException {
         Movie m = new Movie();
@@ -34,7 +38,8 @@ public class MovieDAO {
         return m;
     }
 
-    public List<Movie> findAll(String search, String genre, String sort) throws SQLException {
+    /** Proposal 3.0: view by genre and release date (year); sort by title or group by director. */
+    public List<Movie> findAll(String search, String genre, Integer year, String sort) throws SQLException {
         StringBuilder sql = new StringBuilder("SELECT * FROM movie WHERE 1=1");
         List<Object> params = new ArrayList<>();
         if (search != null && !search.isBlank()) {
@@ -45,8 +50,13 @@ public class MovieDAO {
             sql.append(" AND genre = ?");
             params.add(genre.trim());
         }
+        if (year != null) {
+            sql.append(" AND YEAR(release_date) = ?");
+            params.add(year);
+        }
         String order = (sort == null) ? "movie_id" : SORTS.getOrDefault(sort, "movie_id");
         sql.append(" ORDER BY ").append(order);
+
         List<Movie> list = new ArrayList<>();
         try (Connection c = DBConnection.getConnection();
              PreparedStatement ps = c.prepareStatement(sql.toString())) {
@@ -58,6 +68,17 @@ public class MovieDAO {
         return list;
     }
 
+    public Movie findById(int id) throws SQLException {
+        try (Connection c = DBConnection.getConnection();
+             PreparedStatement ps = c.prepareStatement("SELECT * FROM movie WHERE movie_id = ?")) {
+            ps.setInt(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? map(rs) : null;
+            }
+        }
+    }
+
+    /** Nominations of one movie (with the nominees of each), for the movie's View page. */
     public List<Map<String, Object>> findNominations(int movieId) throws SQLException {
         String sql = "SELECT n.nomination_id, n.ceremony_year, n.result, c.category_name, "
             + "ne.nominee_id, ne.first_name, ne.last_name, ne.role "
@@ -68,7 +89,7 @@ public class MovieDAO {
             + "ORDER BY n.ceremony_year DESC, c.category_name, ne.last_name";
         List<Map<String, Object>> list = new ArrayList<>();
         try (Connection c = DBConnection.getConnection();
-            PreparedStatement ps = c.prepareStatement(sql)) {
+             PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setInt(1, movieId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -87,16 +108,6 @@ public class MovieDAO {
             }
         }
         return list;
-    }
-
-    public Movie findById(int id) throws SQLException {
-        try (Connection c = DBConnection.getConnection();
-             PreparedStatement ps = c.prepareStatement("SELECT * FROM movie WHERE movie_id = ?")) {
-            ps.setInt(1, id);
-            try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() ? map(rs) : null;
-            }
-        }
     }
 
     public int insert(Movie m) throws SQLException {

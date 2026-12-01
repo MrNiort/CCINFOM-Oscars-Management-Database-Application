@@ -1,14 +1,30 @@
 package com.ccinfom.oscars.data;
 
-import com.ccinfom.oscars.model.Nomination;
-import java.sql.*;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+
+import com.ccinfom.oscars.model.Nomination;
 
 /** Schema: nomination(nomination_id, ceremony_year, result, movie_id, category_code)
  *  movie(movie_id, movie_title), category(category_code, category_name),
  *  nominee(nominee_id, first_name, last_name, ..., movie_id, nomination_id) */
 public class NominationDAO {
+
+    // The sort choice from the page is mapped to fixed SQL text (never paste the URL value into the query).
+    private static final Map<String, String> SORTS = Map.of(
+        "id", "n.nomination_id",
+        "id_desc", "n.nomination_id DESC",
+        "year_asc", "n.ceremony_year ASC, n.category_code ASC, m.movie_title ASC, n.nomination_id ASC",
+        "year_desc", "n.ceremony_year DESC, n.category_code ASC, m.movie_title ASC, n.nomination_id ASC",
+        // proposal: by ceremony year, grouped by category code, movie titles alphabetical within each group
+        "grouped", "n.ceremony_year DESC, n.category_code ASC, m.movie_title ASC, n.nomination_id ASC",
+        "category_grouped", "n.category_code ASC, n.ceremony_year DESC, m.movie_title ASC, n.nomination_id ASC");
 
     private static final String SELECT =
         "SELECT n.nomination_id, n.ceremony_year, n.result, n.movie_id, n.category_code, " +
@@ -19,12 +35,14 @@ public class NominationDAO {
         "JOIN movie m ON n.movie_id = m.movie_id " +
         "JOIN category c ON n.category_code = c.category_code ";
 
-    public List<Nomination> findAll(Integer year, String categoryCode) throws SQLException {
+    public List<Nomination> findAll(Integer year, String categoryCode, String result, String sort) throws SQLException {
         StringBuilder sql = new StringBuilder(SELECT).append("WHERE 1=1 ");
         List<Object> params = new ArrayList<>();
         if (year != null) { sql.append("AND n.ceremony_year = ? "); params.add(year); }
         if (categoryCode != null) { sql.append("AND n.category_code = ? "); params.add(categoryCode); }
-        sql.append("ORDER BY n.ceremony_year DESC, c.category_name, m.movie_title");
+        if (result != null) { sql.append("AND n.result = ? "); params.add(result); }
+        String order = (sort == null) ? "n.nomination_id" : SORTS.getOrDefault(sort, "n.nomination_id");
+        sql.append("ORDER BY ").append(order);
 
         List<Nomination> out = new ArrayList<>();
         try (Connection con = DBConnection.getConnection();
@@ -74,6 +92,16 @@ public class NominationDAO {
              PreparedStatement ps = con.prepareStatement("DELETE FROM nomination WHERE nomination_id=?")) {
             ps.setInt(1, id);
             return ps.executeUpdate() > 0;
+        }
+    }
+
+    /** Keeps the rule "a nominee's movie_id equals its nomination's movie_id" when a nomination changes movie. */
+    public void syncNomineeMovie(int nominationId, int movieId) throws SQLException {
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement("UPDATE nominee SET movie_id=? WHERE nomination_id=?")) {
+            ps.setInt(1, movieId);
+            ps.setInt(2, nominationId);
+            ps.executeUpdate();
         }
     }
 
