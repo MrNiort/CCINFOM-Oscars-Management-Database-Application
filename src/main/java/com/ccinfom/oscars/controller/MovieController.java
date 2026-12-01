@@ -14,6 +14,13 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+/**
+ * GET    /api/movies[?search=&genre=&year=&sort=]   list (sort: id, id_desc, title, title_desc, release_desc, director)
+ * GET    /api/movies?id=1                           one movie
+ * GET    /api/movies?id=1&related=true              that movie's nominations
+ * POST / PUT /api/movies                            create / update (JSON body)
+ * DELETE /api/movies?id=1
+ */
 @WebServlet("/api/movies")
 public class MovieController extends HttpServlet {
     private final MovieService service = new MovieService();
@@ -26,7 +33,7 @@ public class MovieController extends HttpServlet {
             if (id != null) {
                 int movieId = Integer.parseInt(id);
                 if ("true".equals(req.getParameter("related"))) {
-                    send(resp, 200, service.getNominations(movieId));   // <- the new line
+                    send(resp, 200, service.getNominations(movieId));
                 } else {
                     Movie m = service.get(movieId);
                     if (m == null)
@@ -35,7 +42,8 @@ public class MovieController extends HttpServlet {
                         send(resp, 200, m);
                 }
             } else {
-                send(resp, 200, service.list(req.getParameter("search"), req.getParameter("genre"), req.getParameter("sort")));
+                send(resp, 200, service.list(req.getParameter("search"), req.getParameter("genre"),
+                        parseYear(req.getParameter("year")), req.getParameter("sort")));
             }
         } catch (Exception e) {
             fail(resp, e);
@@ -49,8 +57,8 @@ public class MovieController extends HttpServlet {
             Movie m = gson.fromJson(req.getReader(), Movie.class);
             int id = service.create(m);
             send(resp, 201, Map.of("movieId", id));
-        } catch (Exception e) { 
-            fail(resp, e); 
+        } catch (Exception e) {
+            fail(resp, e);
         }
     }
 
@@ -61,8 +69,8 @@ public class MovieController extends HttpServlet {
             Movie m = gson.fromJson(req.getReader(), Movie.class);
             if (service.update(m)) send(resp, 200, Map.of("message", "Updated."));
             else send(resp, 404, Map.of("error", "Movie not found."));
-        } catch (Exception e) { 
-            fail(resp, e); 
+        } catch (Exception e) {
+            fail(resp, e);
         }
     }
 
@@ -72,8 +80,17 @@ public class MovieController extends HttpServlet {
             int id = Integer.parseInt(req.getParameter("id"));
             if (service.delete(id)) send(resp, 200, Map.of("message", "Deleted."));
             else send(resp, 404, Map.of("error", "Movie not found."));
-        } catch (Exception e) { 
-            fail(resp, e); 
+        } catch (Exception e) {
+            fail(resp, e);
+        }
+    }
+
+    private Integer parseYear(String y) {
+        if (y == null || y.isBlank()) return null;
+        try {
+            return Integer.valueOf(y.trim());
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Release year must be a number.");
         }
     }
 

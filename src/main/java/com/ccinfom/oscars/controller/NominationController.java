@@ -1,15 +1,19 @@
 package com.ccinfom.oscars.controller;
 
-import com.ccinfom.oscars.logic.NominationService;
-import com.ccinfom.oscars.model.Nomination;
-import com.google.gson.Gson;
-import jakarta.servlet.annotation.WebServlet;   // Tomcat 9 or older: javax.servlet.*
-import jakarta.servlet.http.*;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.util.Map;
 
-/** REST-style: GET /api/nominations[?year=&categoryCode=], GET /api/nominations/{id}, POST, PUT /{id}, DELETE /{id} */
+import com.ccinfom.oscars.logic.NominationService;   // Tomcat 9 or older: javax.servlet.*
+import com.ccinfom.oscars.model.Nomination;
+import com.google.gson.Gson;
+
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
+/** REST-style: GET /api/nominations[?year=&categoryCode=&result=&sort=]  (sort: id, id_desc, year_asc, year_desc, grouped, category_grouped), GET /api/nominations/{id}, POST, PUT /{id}, DELETE /{id} */
 @WebServlet("/api/nominations/*")
 public class NominationController extends HttpServlet {
     private final NominationService service = new NominationService();
@@ -20,7 +24,7 @@ public class NominationController extends HttpServlet {
         try {
             Integer id = idFromPath(req);
             if (id == null) {
-                send(resp, 200, service.list(intParam(req, "year"), strParam(req, "categoryCode")));
+                send(resp, 200, service.list(intParam(req, "year"), strParam(req, "categoryCode"), strParam(req, "result"), strParam(req, "sort")));
             } else {
                 Nomination n = service.get(id);
                 if (n == null) send(resp, 404, Map.of("error", "Nomination not found."));

@@ -1,14 +1,17 @@
 package com.ccinfom.oscars.controller;
 
+import java.io.IOException;
+import java.io.PrintWriter;
+
 import com.ccinfom.oscars.logic.ReportService;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
-import jakarta.servlet.http.*;
-import java.io.IOException;
-import java.io.PrintWriter;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 /**
  * REST-style servlet for the Section 4.0 reports (shared file).
@@ -16,7 +19,7 @@ import java.io.PrintWriter;
  *   GET /api/reports/top-movies?year=2026            year required   (Cruz)
  *   GET /api/reports/nominee-achievements?year=2026  year required   (Rinon)
  *   GET /api/reports/category-winners[?year=2026]    year optional   (Calingo)
- *   GET /api/reports/category-group?year=2026        year required   (Armedilla, not wired yet)
+ *   GET /api/reports/category-group?year=2026        year required   (Armedilla)
  */
 @WebServlet(urlPatterns = {
     "/api/reports/nominee-achievements",
@@ -63,9 +66,7 @@ public class ReportController extends HttpServlet {
                 out.print(gson.toJson(service.getNomineeAchievements(year)));
 
             } else if (path.endsWith("/category-group")) {
-                // TODO: Armedilla, wire up service.getCategoryGroupReport(year)
-                resp.setStatus(HttpServletResponse.SC_NOT_IMPLEMENTED);
-                out.print(errorJson("Category Group Report not implemented yet."));
+                out.print(gson.toJson(service.getCategoryGroupReport(year)));
 
             } else {
                 resp.setStatus(HttpServletResponse.SC_NOT_FOUND);
