@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add / Edit Nominee - Oscar Management DB</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="record-page record-form-page">
+
+<!-- Navigation -->
+<nav class="navbar">
+    <a href="../index.html" class="navbar-brand">&#127942; Oscar Management DB</a>
+    <div class="nav-links">
+        <a href="../movies/list.html">Movies</a>
+        <a href="../nominees/list.html" class="active">Nominees</a>
+        <a href="../nominations/list.html">Nominations</a>
+        <a href="../categories/list.html">Categories</a>
+        <a href="../reports/index.html">Reports</a>
+    </div>
+</nav>
+
+<div class="container">
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1 id="formTitle">Add Nominee</h1>
+            <p class="subtitle">Enter nominee details below</p>
+        </div>
+        <a href="list.html" class="btn btn-outline">&#8592; Back to List</a>
+    </div>
+
+    <!-- Alert -->
+    <div id="alertBox" class="alert"></div>
+
+    <!-- Form Card -->
+    <div class="card">
+        <form id="nomineeForm">
+            <input type="hidden" id="nomineeId" value="">
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="firstName">First Name</label>
+                    <input type="text" id="firstName" class="form-control"
+                           placeholder="e.g. Cillian" maxlength="45" required>
+                </div>
+                <div class="form-group">
+                    <label for="lastName">Last Name</label>
+                    <input type="text" id="lastName" class="form-control"
+                           placeholder="e.g. Murphy" maxlength="45" required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="gender">Gender</label>
+                    <select id="gender" class="form-control" required>
+                        <option value="">Select gender...</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Non-Binary">Non-Binary</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="role">Role</label>
+                    <input type="text" id="role" class="form-control"
+                           placeholder="e.g. Actor, Director, Screenwriter" maxlength="45" required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="nominationId">Nomination</label>
+                    <select id="nominationId" class="form-control" required>
+                        <option value="">Select nomination...</option>
+                    </select>
+                    <small class="muted">Year | category | movie. Film categories such as Best Picture have no nominees, so they are not listed.</small>
+                </div>
+                <div class="form-group">
+                    <label for="movieDisplay">Movie (taken from the nomination)</label>
+                    <input type="text" id="movieDisplay" class="form-control" readonly
+                           placeholder="Choose a nomination first">
+                </div>
+            </div>
+
+            <div class="actions">
+                <button type="submit" class="btn btn-gold" id="submitBtn">Save Nominee</button>
+                <a href="list.html" class="btn btn-outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+
+</div>
+
+<script src="../js/common.js"></script>
+<script src="../js/nominees.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', async () => {
+        // an old js/nominees.js has no loadNominationChoices(); say so instead of failing silently
+        if (typeof loadNominationChoices !== 'function') {
+            showAlert('alertBox', 'js/nominees.js is an old version. Replace it with the latest file, rebuild, and hard refresh (Ctrl+F5).', 'error', 0);
+            return;
+        }
+        // attach first, so Save never falls back to a plain browser submit
+        document.getElementById('nomineeForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            saveNominee();
+        });
+        document.getElementById('nominationId').addEventListener('change', updateMovieDisplay);
+
+        await loadNominationChoices();
+        const editId = getParam('id');        // editing when the URL has ?id=X
+        if (editId) await loadNomineeForEdit(parseInt(editId));
+    });
+</script>
+
+</body>
+</html>

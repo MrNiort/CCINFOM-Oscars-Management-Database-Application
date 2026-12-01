@@ -1,35 +1,56 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Movies</title>
-    <link rel="stylesheet" href="../css/style.css">
-</head>
-<body>
-    <nav><a href="../index.html">Home</a> <a href="list.html">Movies</a></nav>
-    <main>
-        <h1>Movies</h1>
-        <div id="message" class="message"></div>
-        <div class="toolbar">
-        <input type="text" id="search" placeholder="Search title">
-        <select id="genre"><option value="">All genres</option></select>
-        <button id="btnSearch" class="btn">Search</button>
-        <button id="btnClear" class="btn">Clear</button>
-        <a class="btn primary" href="form.html">Add Movie</a>
-        </div>
-        <div class="table-wrap">
-        <table>
-            <thead>
-            <tr><th>ID</th><th>Title</th><th>Director</th><th>Genre</th>
-                <th>Minutes</th><th>Rating</th><th>Released</th><th>Actions</th></tr>
-            </thead>
-            <tbody id="rows"></tbody>
-        </table>
-        </div>
-    </main>
-    <script src="../js/common.js"></script>
-    <script src="../js/movies.js"></script>
-    <script>initList();</script>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="../css/style.css"><title>Movies</title></head>
+<body class="listing-page movies-page">
+<header class="site-header"><a class="brand" href="../index.html">&#9733; Oscars Management</a><nav><a href="../movies/list.html">Movies</a><a href="../nominees/list.html">Nominees</a><a href="../nominations/list.html">Nominations</a><a href="../categories/list.html">Categories</a><a href="../reports/index.html">Reports</a></nav></header>
+<main class="container">
+
+  <div class="page-header">
+    <div>
+      <h1>MOVIES</h1>
+      <p class="subtitle">Manage Oscar movie records</p>
+    </div>
+    <a class="btn btn-gold" href="form.html">+ Add Movie</a>
+  </div>
+  <div id="message"></div>
+  <div class="toolbar">
+    <input type="text" id="search" placeholder="Search title">
+    <select id="genre"><option value="">All genres</option></select>
+    <select id="sort">
+      <option value="id">Oldest added first</option>
+      <option value="id_desc">Newest added first</option>
+      <option value="title">Title A to Z</option>
+      <option value="title_desc">Title Z to A</option>
+      <option value="release_desc">Release date, newest first</option>
+      <option value="director">Group by director (titles A to Z)</option>
+    </select>
+    <button id="btnSearch">Search</button>
+    <button id="btnClear" class="btn-secondary">Clear</button>
+    <details class="column-picker" data-column-picker="moviesTable">
+      <summary>Show columns</summary>
+      <div class="column-picker-options">
+        <label><input type="checkbox" data-column-key="id" checked> ID</label>
+        <label><input type="checkbox" data-column-key="title" checked> Title</label>
+        <label><input type="checkbox" data-column-key="director" checked> Director</label>
+        <label><input type="checkbox" data-column-key="genre" checked> Genre</label>
+        <label><input type="checkbox" data-column-key="minutes" checked> Minutes</label>
+        <label><input type="checkbox" data-column-key="rating" checked> Rating</label>
+        <label><input type="checkbox" data-column-key="released" checked> Release date</label>
+      </div>
+    </details>
+  </div>
+  <div class="table-wrap">
+    <table id="moviesTable" data-default-order="id,title,director,genre,minutes,rating,released,actions">
+      <thead>
+        <tr><th data-column-key="id">ID</th><th data-column-key="title">Title</th><th data-column-key="director">Director</th><th data-column-key="genre">Genre</th>
+            <th data-column-key="minutes">Minutes</th><th data-column-key="rating">Rating</th><th data-column-key="released">Released</th><th data-column-key="actions">Actions</th></tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</main>
+<script src="../js/common.js"></script>
+<script src="../js/movies.js"></script>
+<script>initMovieList();</script>
 </body>
 </html>

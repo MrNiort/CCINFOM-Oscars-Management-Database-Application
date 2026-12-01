@@ -1,14 +1,89 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="../css/style.css"><title>Nominations</title></head><body>
-<header class="site-header"><a class="brand" href="../index.html">&#9733; Oscars Management</a><nav><a href="../movies/list.html">Movies</a><a href="../nominees/list.html">Nominees</a><a href="../nominations/list.html">Nominations</a><a href="../categories/list.html">Categories</a><a href="../reports/index.html">Reports</a></nav></header><main class="container">
-<h1>Nominations</h1>
-<div id="message"></div>
-<div class="toolbar">
- <label>Ceremony year <input type="number" id="filterYear"></label>
- <button onclick="loadNominations()">Filter</button>
- <a class="btn btn-secondary" href="form.html">+ Add nomination</a>
-</div>
-<div class="table-wrap"><table><thead><tr><th>Year</th><th>Category</th><th>Movie</th><th>Nominee(s)</th><th>Result</th><th>Actions</th></tr></thead>
-<tbody id="nomBody"></tbody></table></div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="../css/style.css">
+  <title>Nominations</title>
+</head>
+<body class="listing-page nominations-page">
+<!-- placeholder: common.js replaces this with the logo + tabs header -->
+<header class="site-header"><a class="brand" href="../index.html">&#9733; Oscars Management</a></header>
+<main class="container">
+  <div class="page-header">
+    <div>
+      <h1>NOMINATIONS</h1>
+      <p class="subtitle">Manage Oscar nomination records for both films and individuals.</p>
+    </div>
+    <a class="btn btn-gold" href="form.html">+ Add Nomination</a>
+  </div>
+  <div id="message"></div>
+  <div class="toolbar">
+    <div class="field">
+      <label for="filterYear">Ceremony year</label>
+      <input type="number" id="filterYear" min="1929" placeholder="e.g. 2025">
+    </div>
+    <div class="field">
+      <label for="filterCategory">Category</label>
+      <select id="filterCategory"><option value="">All categories</option></select>
+    </div>
+    <div class="field">
+      <label for="filterResult">Result</label>
+      <select id="filterResult">
+        <option value="">All</option>
+        <option value="Nominated">Nominated</option>
+        <option value="Won">Won</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="sortBy">Sort by</label>
+      <select id="sortBy" onchange="loadNominations()">
+        <option value="id">Oldest added first</option>
+        <option value="id_desc">Newest added first</option>
+        <option value="year_asc">Ceremony year, oldest to newest</option>
+        <option value="year_desc">Ceremony year, newest to oldest</option>
+        <option value="grouped">Ceremony year, grouped by category code (movies A to Z)</option>
+        <option value="category_grouped">Group by category code (movies A to Z)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="nominationColumnLayout">Column order</label>
+      <select id="nominationColumnLayout" data-column-layout-for="nominationsTable">
+        <option value="default">Default layout</option>
+        <option value="schema">Database field order</option>
+        <option value="custom">Custom arrangement</option>
+      </select>
+    </div>
+    <button type="button" onclick="loadNominations()">Filter</button>
+    <button type="button" class="btn-secondary" onclick="resetNominationFilters()">Reset</button>
+    <details class="column-picker" data-column-picker="nominationsTable">
+      <summary>Show columns</summary>
+      <div class="column-picker-options">
+        <label><input type="checkbox" data-column-key="id" checked> ID</label>
+        <label><input type="checkbox" data-column-key="year" checked> Year</label>
+        <label><input type="checkbox" data-column-key="code" checked> Code</label>
+        <label><input type="checkbox" data-column-key="category" checked> Category</label>
+        <label><input type="checkbox" data-column-key="movieId" checked> Movie ID</label>
+        <label><input type="checkbox" data-column-key="movie" checked> Movie</label>
+        <label><input type="checkbox" data-column-key="nominees" checked> Nominee(s)</label>
+        <label><input type="checkbox" data-column-key="result" checked> Result</label>
+      </div>
+    </details>
+  </div>
+  <div class="table-wrap">
+    <table id="nominationsTable"
+           data-default-order="id,year,code,category,movieId,movie,nominees,result,actions"
+           data-schema-order="id,year,result,movieId,code,category,movie,nominees,actions">
+      <thead>
+        <tr><th data-column-key="id">ID</th><th data-column-key="year">Year</th><th data-column-key="code">Code</th><th data-column-key="category">Category</th><th data-column-key="movieId">Movie ID</th><th data-column-key="movie">Movie</th>
+            <th data-column-key="nominees">Nominee(s)</th><th data-column-key="result">Result</th><th data-column-key="actions">Actions</th></tr>
+      </thead>
+      <tbody id="nomBody"></tbody>
+    </table>
+  </div>
 </main>
-<script src="../js/common.js"></script><script src="../js/nominations.js"></script>
-<script>loadNominations();</script></body></html>
+<script src="../js/common.js"></script>
+<script src="../js/nominations.js"></script>
+<script>initNominationList();</script>
+</body>
+</html>

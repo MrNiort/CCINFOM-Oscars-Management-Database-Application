@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Categories - Oscars Management</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="listing-page categories-page">
+  <!-- placeholder: common.js replaces this with the logo + tabs header -->
+  <header class="site-header"><a class="brand" href="../index.html">&#9733; Oscars Management</a></header>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h1>CATEGORIES</h1>
+        <p class="subtitle">Manage Oscar category records</p>
+      </div>
+      <a class="btn btn-gold" href="form.html">+ Add Category</a>
+    </div>
+    <div id="message"></div>
+
+    <div class="toolbar">
+      <div class="field">
+        <label for="filterGroup">Category group</label>
+        <input id="filterGroup" type="text" placeholder="e.g. Acting, Production">
+      </div>
+      <div class="field">
+        <label for="filterAwardType">Award type</label>
+        <select id="filterAwardType">
+          <option value="">All</option>
+          <option value="Film">Film</option>
+          <option value="Individual">Individual</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="filterStatus">Status</label>
+        <select id="filterStatus">
+          <option value="">All</option>
+          <option value="Active">Active</option>
+          <option value="Discontinued">Discontinued</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="sortBy">Sort by</label>
+        <select id="sortBy" onchange="loadCategories()">
+          <option value="code">Category code A to Z (within each group)</option>
+          <option value="name">Category name A to Z (within each group)</option>
+          <option value="grouped">Group headings, names A to Z</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="categoryColumnLayout">Column order</label>
+        <select id="categoryColumnLayout" data-column-layout-for="categoriesTable">
+          <option value="default">Default layout</option>
+          <option value="schema">Database field order</option>
+          <option value="custom">Custom arrangement</option>
+        </select>
+      </div>
+      <button type="button" onclick="loadCategories()">Filter</button>
+      <button type="button" class="btn-secondary" onclick="document.getElementById('filterGroup').value='';document.getElementById('filterAwardType').value='';document.getElementById('filterStatus').value='';document.getElementById('sortBy').value='code';loadCategories();">Reset</button>
+      <details class="column-picker" data-column-picker="categoriesTable">
+        <summary>Show columns</summary>
+        <div class="column-picker-options">
+          <label><input type="checkbox" data-column-key="group" checked> Category group</label>
+          <label><input type="checkbox" data-column-key="code" checked> Code</label>
+          <label><input type="checkbox" data-column-key="name" checked> Category name</label>
+          <label><input type="checkbox" data-column-key="awardType" checked> Award type</label>
+          <label><input type="checkbox" data-column-key="year" checked> Year introduced</label>
+          <label><input type="checkbox" data-column-key="status" checked> Status</label>
+        </div>
+      </details>
+    </div>
+
+    <div class="table-wrap">
+      <table id="categoriesTable"
+             data-default-order="group,code,name,awardType,year,status,actions"
+             data-schema-order="code,name,group,awardType,year,status,actions">
+        <thead>
+          <tr>
+            <th data-column-key="group">Category Group</th>
+            <th data-column-key="code">Code</th>
+            <th data-column-key="name">Category Name</th>
+            <th data-column-key="awardType">Award Type</th>
+            <th data-column-key="year">Year Introduced</th>
+            <th data-column-key="status">Status</th>
+            <th data-column-key="actions">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="categoriesTableBody"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script src="../js/common.js"></script>
+  <script src="../js/categories.js"></script>
+  <script>loadCategories();</script>
+</body>
+</html>

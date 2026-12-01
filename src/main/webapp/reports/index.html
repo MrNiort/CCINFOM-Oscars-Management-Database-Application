@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="../css/style.css">
+  <title>Reports</title>
+</head>
+<body class="report-page report-index">
+  <!-- placeholder: common.js replaces this with the logo + tabs header -->
+  <header class="site-header"><a class="brand" href="../index.html">&#9733; Oscars Management</a></header>
+
+  <main class="container">
+    <h1 class="home-title">Reports</h1>
+    <p class="muted home-sub">Choose a report. Each one is generated for a specific ceremony year.</p>
+
+    <div class="tiles">
+      <a class="tile" href="top-movies.html">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" aria-hidden="true">
+          <rect x="5" y="27" width="11" height="15"/><rect x="18.5" y="15" width="11" height="27"/><rect x="32" y="22" width="11" height="20"/>
+          <path d="M24 5l1.8 3.7 4 .6-2.9 2.8.7 4L24 14.2l-3.6 1.9.7-4-2.9-2.8 4-.6z"/>
+        </svg>
+        <h2>Top Movies</h2>
+        <p>Movies ranked by total wins and nominations</p>
+      </a>
+
+      <a class="tile" href="nominee-achievements.html">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="24" cy="17" r="10"/><path d="M17 26l-4 15 11-5 11 5-4-15"/>
+        </svg>
+        <h2>Nominee Achievements</h2>
+        <p>Total nominations and wins for each nominee</p>
+      </a>
+
+      <a class="tile" href="category-winners.html">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 7h20v11a10 10 0 0 1-20 0z"/><path d="M14 11H8v3a6 6 0 0 0 6 6M34 11h6v3a6 6 0 0 1-6 6M24 28v8M16 41h16"/>
+        </svg>
+        <h2>Category Winners</h2>
+        <p>The winning movie and nominee of each category</p>
+      </a>
+
+      <a class="tile" href="category-group.html">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" aria-hidden="true">
+          <rect x="7" y="7" width="15" height="15"/><rect x="26" y="7" width="15" height="15"/>
+          <rect x="7" y="26" width="15" height="15"/><rect x="26" y="26" width="15" height="15"/>
+        </svg>
+        <h2>Category Group</h2>
+        <p>Total nominations and wins per category group</p>
+      </a>
+    </div>
+  </main>
+
+  <script src="../js/common.js"></script>
+</body>
+</html>

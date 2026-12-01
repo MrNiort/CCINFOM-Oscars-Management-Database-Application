@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Category Details - Oscars Management</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="record-page record-view-page">
+  <!-- placeholder: common.js replaces this with the logo + tabs header -->
+  <header class="site-header"><a class="brand" href="../index.html">&#9733; Oscars Management</a></header>
+
+  <main class="container">
+    <h1>Category Details</h1>
+    <div id="message"></div>
+
+    <dl id="categoryDetails"></dl>
+    <div class="toolbar">
+      <a id="editLink" class="btn" href="form.html">Edit</a>
+      <a class="btn btn-secondary" href="list.html">Back to list</a>
+    </div>
+
+    <h2>Related Nominations</h2>
+    <p id="relatedSummary" class="muted"></p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Nomination ID</th>
+            <th>Ceremony Year</th>
+            <th>Category Code</th>
+            <th>Movie ID</th>
+            <th>Movie Title</th>
+            <th>Result</th>
+          </tr>
+        </thead>
+        <tbody id="relatedNominationsBody"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script src="../js/common.js"></script>
+  <script src="../js/categories.js"></script>
+  <script>loadCategoryView();</script>
+</body>
+</html>

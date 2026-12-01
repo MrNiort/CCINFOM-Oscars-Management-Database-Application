@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Nominee - Oscar Management DB</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="record-page record-view-page">
+
+<!-- Navigation -->
+<nav class="navbar">
+    <a href="../index.html" class="navbar-brand">&#127942; Oscar Management DB</a>
+    <div class="nav-links">
+        <a href="../movies/list.html">Movies</a>
+        <a href="../nominees/list.html" class="active">Nominees</a>
+        <a href="../nominations/list.html">Nominations</a>
+        <a href="../categories/list.html">Categories</a>
+        <a href="../reports/index.html">Reports</a>
+    </div>
+</nav>
+
+<div class="container">
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1 id="nomineeName">Nominee Details</h1>
+            <p class="subtitle" id="nomineeSubtitle"></p>
+        </div>
+        <div class="btn-group">
+            <a href="list.html" class="btn btn-outline">&#8592; Back</a>
+            <a href="#" class="btn btn-gold" id="editBtn">Edit</a>
+            <button class="btn btn-danger" id="deleteBtn">Delete</button>
+        </div>
+    </div>
+
+    <!-- Alert -->
+    <div id="alertBox" class="alert"></div>
+
+    <!-- Detail Card -->
+    <div class="card" id="detailCard">
+        <div class="loading-overlay">
+            <div class="spinner"></div>
+            <span>Loading nominee...</span>
+        </div>
+    </div>
+
+</div>
+
+<script src="../js/common.js"></script>
+<script src="../js/nominees.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const id = getParam('id');
+        if (!id) {
+            showAlert('alertBox', 'No nominee ID provided.', 'error', 0);
+            return;
+        }
+        loadNomineeDetail(parseInt(id));
+    });
+</script>
+
+</body>
+</html>

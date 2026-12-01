@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nominees - Oscar Management DB</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="listing-page nominees-page">
+
+<!-- Navigation -->
+<nav class="navbar">
+    <a href="../index.html" class="navbar-brand">&#127942; Oscar Management DB</a>
+    <div class="nav-links">
+        <a href="../movies/list.html">Movies</a>
+        <a href="../nominees/list.html" class="active">Nominees</a>
+        <a href="../nominations/list.html">Nominations</a>
+        <a href="../categories/list.html">Categories</a>
+        <a href="../reports/index.html">Reports</a>
+    </div>
+</nav>
+
+<div class="container">
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1>NOMINEES</h1>
+            <p class="subtitle">Manage Oscar nominee records</p>
+        </div>
+        <a href="form.html" class="btn btn-gold">+ Add Nominee</a>
+    </div>
+
+    <!-- Alert -->
+    <div id="alertBox" class="alert"></div>
+
+    <!-- Toolbar: Filter by Role -->
+    <div class="toolbar">
+        <span class="filter-label">Filter by Role:</span>
+        <select id="roleFilter" class="form-control">
+            <option value="">All Roles</option>
+            <!-- populated dynamically -->
+        </select>
+        <span class="filter-label">Sort by:</span>
+        <select id="sortBy" class="form-control">
+            <option value="id">Oldest added first</option>
+            <option value="name">Complete name A to Z</option>
+            <option value="name_desc">Complete name Z to A</option>
+            <option value="last">Last name A to Z</option>
+        </select>
+        <label class="filter-label" for="nomineeColumnLayout">Column order:</label>
+        <select id="nomineeColumnLayout" class="form-control" data-column-layout-for="nomineesTable">
+            <option value="default">Default layout</option>
+            <option value="schema">Database field order</option>
+            <option value="custom">Custom arrangement</option>
+        </select>
+        <details class="column-picker" data-column-picker="nomineesTable">
+            <summary>Show columns</summary>
+            <div class="column-picker-options">
+                <label><input type="checkbox" data-column-key="id" checked> ID</label>
+                <label><input type="checkbox" data-column-key="name" checked> Name</label>
+                <label><input type="checkbox" data-column-key="gender" checked> Gender</label>
+                <label><input type="checkbox" data-column-key="role" checked> Role</label>
+                <label><input type="checkbox" data-column-key="movieId" checked> Movie ID</label>
+                <label><input type="checkbox" data-column-key="nominationId" checked> Nomination ID</label>
+                <label><input type="checkbox" data-column-key="movie" checked> Movie</label>
+                <label><input type="checkbox" data-column-key="category" checked> Category</label>
+                <label><input type="checkbox" data-column-key="year" checked> Year</label>
+                <label><input type="checkbox" data-column-key="result" checked> Result</label>
+                <label><input type="checkbox" data-column-key="lastName"> Last name</label>
+                <label><input type="checkbox" data-column-key="firstName"> First name</label>
+            </div>
+        </details>
+    </div>
+
+    <!-- Table -->
+    <div class="card">
+        <div class="table-wrapper">
+            <table id="nomineesTable"
+                   data-default-order="id,name,gender,role,movieId,nominationId,movie,category,year,result,lastName,firstName,actions"
+                   data-schema-order="id,lastName,firstName,gender,role,movieId,nominationId,movie,category,year,result,name,actions"
+                   data-layout-schema-hidden="name"
+                   data-layout-default-hidden="lastName,firstName">
+                <thead>
+                    <tr>
+                        <th data-column-key="id">ID</th>
+                        <th data-column-key="name">Name</th>
+                        <th data-column-key="gender">Gender</th>
+                        <th data-column-key="role">Role</th>
+                        <th data-column-key="movieId">Movie ID</th>
+                        <th data-column-key="nominationId">Nomination ID</th>
+                        <th data-column-key="movie">Movie</th>
+                        <th data-column-key="category">Category</th>
+                        <th data-column-key="year">Year</th>
+                        <th data-column-key="result">Result</th>
+                        <th data-column-key="lastName">Last name</th>
+                        <th data-column-key="firstName">First name</th>
+                        <th data-column-key="actions">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="nomineeTableBody">
+                    <!-- populated by nominees.js -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<script src="../js/common.js"></script>
+<script src="../js/nominees.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        loadRoleFilter();
+        loadNominees();
+
+        document.getElementById('roleFilter').addEventListener('change', () => {
+            loadNominees();
+        });
+        document.getElementById('sortBy').addEventListener('change', () => {
+            loadNominees();
+        });
+    });
+</script>
+
+</body>
+</html>

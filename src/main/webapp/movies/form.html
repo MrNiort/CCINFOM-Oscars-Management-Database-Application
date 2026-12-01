@@ -1,31 +1,58 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Movie Form</title>
-    <link rel="stylesheet" href="../css/style.css">
-</head>
-<body>
-    <nav><a href="../index.html">Home</a> <a href="list.html">Movies</a></nav>
-    <main>
-        <h1 id="formTitle">Add Movie</h1>
-        <div id="message" class="message"></div>
-        <form id="movieForm">
-        <label>Title <input name="movieTitle" required></label>
-        <label>Director <input name="director"></label>
-        <label>Genre <input name="genre"></label>
-        <label>Duration (minutes) <input name="durationInMinutes" type="number" min="1" required></label>
-        <label>Age rating <input name="ageRating"></label>
-        <label>Release date <input name="releaseDate" type="date"></label>
-        <div class="actions">
-            <button type="submit" class="btn primary">Save</button>
-            <a class="btn" href="list.html">Cancel</a>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="../css/style.css"><title>Movie Form</title></head>
+<body class="record-page record-form-page">
+<header class="site-header"><a class="brand" href="../index.html">&#9733; Oscars Management</a><nav><a href="../movies/list.html">Movies</a><a href="../nominees/list.html">Nominees</a><a href="../nominations/list.html">Nominations</a><a href="../categories/list.html">Categories</a><a href="../reports/index.html">Reports</a></nav></header>
+<main class="container">
+  <div class="page-header">
+    <div>
+      <h1 id="formTitle">Add Movie</h1>
+      <p class="subtitle">Enter movie details below</p>
+    </div>
+    <a href="list.html" class="btn btn-outline">&#8592; Back to List</a>
+  </div>
+  <div id="message"></div>
+  <div class="card">
+    <form id="movieForm">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="movieTitle">Title</label>
+          <input id="movieTitle" name="movieTitle" class="form-control" required>
         </div>
-        </form>
-    </main>
-    <script src="../js/common.js"></script>
-    <script src="../js/movies.js"></script>
-    <script>initForm();</script>
+        <div class="form-group">
+          <label for="director">Director</label>
+          <input id="director" name="director" class="form-control">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="genre">Genre</label>
+          <input id="genre" name="genre" class="form-control">
+        </div>
+        <div class="form-group">
+          <label for="durationInMinutes">Duration (minutes)</label>
+          <input id="durationInMinutes" name="durationInMinutes" class="form-control" type="number" min="1" required>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="ageRating">Age rating</label>
+          <input id="ageRating" name="ageRating" class="form-control">
+        </div>
+        <div class="form-group">
+          <label for="releaseDate">Release date</label>
+          <input id="releaseDate" name="releaseDate" class="form-control" type="date">
+        </div>
+      </div>
+      <div class="actions">
+        <button type="submit" class="btn btn-gold">Save</button>
+        <a class="btn btn-outline" href="list.html">Cancel</a>
+      </div>
+    </form>
+  </div>
+</main>
+<script src="../js/common.js"></script>
+<script src="../js/movies.js"></script>
+<script>initMovieForm();</script>
 </body>
 </html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Category Form - Oscars Management</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="record-page record-form-page">
+  <!-- placeholder: common.js replaces this with the logo + tabs header -->
+  <header class="site-header"><a class="brand" href="../index.html">&#9733; Oscars Management</a></header>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h1 id="formTitle">Add Category</h1>
+        <p class="subtitle">Enter category details below</p>
+      </div>
+      <a href="list.html" class="btn btn-outline">&#8592; Back to List</a>
+    </div>
+    <div id="message"></div>
+
+    <div class="card">
+      <form id="categoryForm" class="form-panel">
+        <div class="form-grid">
+          <div class="field">
+            <label for="categoryCode">Category code (max 5 characters)</label>
+            <input id="categoryCode" type="text" maxlength="5" placeholder="e.g. BPIC" required>
+          </div>
+          <div class="field">
+            <label for="categoryName">Category name</label>
+            <input id="categoryName" type="text" maxlength="100" required>
+          </div>
+          <div class="field">
+            <label for="categoryGroup">Category group</label>
+            <input id="categoryGroup" type="text" maxlength="45" placeholder="e.g. Acting" required>
+          </div>
+          <div class="field">
+            <label for="awardType">Award type</label>
+            <select id="awardType" required>
+              <option value="Film">Film</option>
+              <option value="Individual">Individual</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="yearIntroduced">Year introduced</label>
+            <input id="yearIntroduced" type="number" min="1927" max="2100" required>
+          </div>
+          <div class="field">
+            <label for="status">Status</label>
+            <select id="status" required>
+              <option value="Active">Active</option>
+              <option value="Discontinued">Discontinued</option>
+            </select>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn btn-gold">Save</button>
+          <a class="btn btn-outline" href="list.html">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <script src="../js/common.js"></script>
+  <script src="../js/categories.js"></script>
+  <script>initCategoryForm();</script>
+</body>
+</html>
