@@ -13,16 +13,16 @@ import com.ccinfom.oscars.model.Movie;
 public class MovieService {
     private final MovieDAO dao = new MovieDAO();
 
-    public List<Movie> list(String search, String genre, String sort) throws SQLException {
-        return dao.findAll(search, genre, sort);
-    }
-
-    public List<Map<String, Object>> getNominations(int movieId) throws SQLException {
-        return dao.findNominations(movieId);
+    public List<Movie> list(String search, String genre, Integer year, String sort) throws SQLException {
+        return dao.findAll(search, genre, year, sort);
     }
 
     public Movie get(int id) throws SQLException {
         return dao.findById(id);
+    }
+
+    public List<Map<String, Object>> getNominations(int movieId) throws SQLException {
+        return dao.findNominations(movieId);
     }
 
     public int create(Movie m) throws SQLException {
@@ -45,9 +45,8 @@ public class MovieService {
     }
 
     private void validate(Movie m) {
-        if (m == null) 
+        if (m == null)
             throw new IllegalArgumentException("Request body is required.");
-
         if (m.getMovieTitle() == null || m.getMovieTitle().isBlank())
             throw new IllegalArgumentException("Movie title is required.");
         if (m.getDurationInMinutes() <= 0)
