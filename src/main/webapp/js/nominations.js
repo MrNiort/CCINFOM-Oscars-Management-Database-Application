@@ -1,26 +1,93 @@
 // Needs common.js: apiFetch(url, options) -> parsed JSON (throws Error(message) on non-2xx), showMessage(text, type)
 const NOM_API = '/api/nominations';
 
-function td(tr, text) { const c = document.createElement('td'); c.textContent = text; tr.appendChild(c); return c; }
+function td(tr, text, key) {
+  const c = document.createElement('td');
+  c.dataset.columnKey = key;
+  c.textContent = text;
+  tr.appendChild(c);
+  return c;
+}
 
+// Category dropdown for the filter bar, then the first load
+async function initNominationList() {
+  try {
+    const cats = await apiFetch('/api/categories');
+    const sel = document.getElementById('filterCategory');
+    cats.slice().sort((a, b) => a.categoryCode.localeCompare(b.categoryCode)).forEach(c => {
+      const o = document.createElement('option');
+      o.value = c.categoryCode;
+      o.textContent = c.categoryCode + ' - ' + c.categoryName;
+      sel.appendChild(o);
+    });
+  } catch (e) { /* the list still works without the category filter */ }
+  await loadNominations();
+}
+
+function resetNominationFilters() {
+  document.getElementById('filterYear').value = '';
+  document.getElementById('filterCategory').value = '';
+  document.getElementById('filterResult').value = '';
+  document.getElementById('sortBy').value = 'id';
+  loadNominations();
+}
+
+// Proposal 3.0: view by ceremony year, category and result; sorted by year, grouped by category code
 async function loadNominations() {
-  const year = document.getElementById('filterYear').value;
-  const q = year ? '?year=' + encodeURIComponent(year) : '';
+  const params = new URLSearchParams();
+  const year = document.getElementById('filterYear').value.trim();
+  const code = document.getElementById('filterCategory').value;
+  const result = document.getElementById('filterResult').value;
+  const sort = document.getElementById('sortBy').value;
+  if (year) params.set('year', year);
+  if (code) params.set('categoryCode', code);
+  if (result) params.set('result', result);
+  if (sort) params.set('sort', sort);
+  const q = params.toString() ? '?' + params : '';
   const body = document.getElementById('nomBody');
   try {
     const rows = await apiFetch(NOM_API + q);
     body.innerHTML = '';
-    if (!rows.length) { const tr = body.insertRow(); const c = td(tr, 'No nominations found.'); c.colSpan = 6; return; }
+    if (!rows.length) { const tr = body.insertRow(); const c = td(tr, 'No nominations found.'); c.colSpan = 9; return; }
+    const groupedByYearAndCategory = sort === 'grouped';
+    const groupedByCategory = sort === 'category_grouped';
+    let lastGroup = null;
     rows.forEach(n => {
+      const group = groupedByCategory ? n.categoryCode : n.ceremonyYear + '|' + n.categoryCode;
+      if ((groupedByYearAndCategory || groupedByCategory) && group !== lastGroup) {
+        lastGroup = group;
+        const head = body.insertRow();
+        head.className = 'group-row';
+        const hc = head.insertCell();
+        hc.colSpan = 9;
+        hc.textContent = groupedByCategory
+          ? n.categoryCode + ' - ' + n.categoryName
+          : n.ceremonyYear + ' - ' + n.categoryCode + ' ' + n.categoryName;
+      }
       const tr = body.insertRow();
-      td(tr, n.ceremonyYear); td(tr, n.categoryName); td(tr, n.movieTitle); td(tr, n.nominees);
+      td(tr, n.nominationId, 'id'); td(tr, n.ceremonyYear, 'year');
       const rc = tr.insertCell(); const b = document.createElement('span');
+      rc.dataset.columnKey = 'result';
       b.className = 'badge ' + (n.result === 'Won' ? 'badge-won' : 'badge-nominated'); b.textContent = n.result; rc.appendChild(b);
+      td(tr, n.categoryCode, 'code'); td(tr, n.categoryName, 'category');
+      td(tr, n.movieId, 'movieId'); td(tr, n.movieTitle, 'movie'); td(tr, n.nominees, 'nominees');
       const act = tr.insertCell();
-      act.innerHTML = `<a href="view.html?id=${n.nominationId}">View</a> | <a href="form.html?id=${n.nominationId}">Edit</a> | `;
-      const del = document.createElement('a'); del.href = '#'; del.textContent = 'Delete';
-      del.onclick = e => { e.preventDefault(); deleteNomination(n.nominationId); };
-      act.appendChild(del);
+      act.dataset.columnKey = 'actions';
+      act.className = 'nowrap';
+      const view = document.createElement('a');
+      view.className = 'btn btn-secondary btn-sm';
+      view.href = 'view.html?id=' + n.nominationId;
+      view.textContent = 'View';
+      const edit = document.createElement('a');
+      edit.className = 'btn btn-secondary btn-sm';
+      edit.href = 'form.html?id=' + n.nominationId;
+      edit.textContent = 'Edit';
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'btn btn-danger btn-sm';
+      del.textContent = 'Delete';
+      del.addEventListener('click', () => deleteNomination(n.nominationId));
+      act.append(view, ' ', edit, ' ', del);
     });
   } catch (e) { showMessage(e.message, 'error'); }
 }
@@ -40,20 +107,7 @@ function fillSelect(id, items, valueKey, labelKey) {
 async function initNominationForm() {
   const id = new URLSearchParams(location.search).get('id');
 
-  document.getElementById('nomForm').onsubmit = async ev => {
-    ev.preventDefault();
-    const data = {
-      movieId: +document.getElementById('movieId').value,
-      categoryCode: document.getElementById('categoryCode').value,
-      ceremonyYear: +document.getElementById('ceremonyYear').value,
-      result: document.getElementById('result').value
-    };
-    try {
-      await apiFetch(NOM_API + (id ? '/' + id : ''), { method: id ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
-      location.href = 'list.html';
-    } catch (e) { showMessage(e.message, 'error'); }
-  };
-
+  // Load each list on its own, so one failing request does not leave both dropdowns empty.
   const [movies, cats] = await Promise.allSettled([apiFetch('/api/movies'), apiFetch('/api/categories')]);
   const problems = [];
   if (movies.status === 'fulfilled') fillSelect('movieId', movies.value, 'movieId', 'movieTitle');
@@ -69,6 +123,20 @@ async function initNominationForm() {
       ['movieId', 'categoryCode', 'ceremonyYear', 'result'].forEach(k => document.getElementById(k).value = n[k]);
     } catch (e) { showMessage(e.message, 'error'); }
   }
+
+  document.getElementById('nomForm').onsubmit = async ev => {
+    ev.preventDefault();
+    const data = {
+      movieId: +document.getElementById('movieId').value,
+      categoryCode: document.getElementById('categoryCode').value,
+      ceremonyYear: +document.getElementById('ceremonyYear').value,
+      result: document.getElementById('result').value
+    };
+    try {
+      await apiFetch(NOM_API + (id ? '/' + id : ''), { method: id ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+      location.href = 'list.html';
+    } catch (e) { showMessage(e.message, 'error'); }
+  };
 }
 
 async function initNominationView() {

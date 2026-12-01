@@ -54,16 +54,31 @@ function renderRows(movies) {
     body.appendChild(tr);
     return;
   }
+    const grouped = document.getElementById('sort').value === 'director';
+  let lastDirector = null;
   for (const m of movies) {
+    if (grouped && m.director !== lastDirector) {
+      lastDirector = m.director;
+      const head = document.createElement('tr');
+      head.className = 'group-row';
+      const cell = document.createElement('td');
+      cell.colSpan = 8;
+      cell.textContent = m.director || '(No director)';
+      head.appendChild(cell);
+      body.appendChild(head);
+    }
     const tr = document.createElement('tr');
+    const columnKeys = ['id', 'title', 'director', 'genre', 'minutes', 'rating', 'released'];
     [m.movieId, m.movieTitle, m.director, m.genre,
      m.durationInMinutes, m.ageRating, m.releaseDate].forEach((v, i) => {
       const td = document.createElement('td');
+      td.dataset.columnKey = columnKeys[i];
       td.textContent = v ?? '';
       if (i === 6) td.className = 'nowrap';   // release date
       tr.appendChild(td);
     });
     const actions = document.createElement('td');
+    actions.dataset.columnKey = 'actions';
     actions.className = 'nowrap';
     const view = document.createElement('a');
     view.className = 'btn btn-secondary';
